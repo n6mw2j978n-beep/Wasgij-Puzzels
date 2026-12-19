@@ -36,7 +36,7 @@ h1{margin:0 0 4px;font-size:22px}
 <div id="found"></div>
 <p class="sub" id="sv" style="margin:6px 0 0"></p>
 <button id="lgb" type="button" style="display:none"></button>
-<details id="bkd" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">Reservekopie</summary>
+<details id="bkd" style="margin-top:10px;display:none"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">Reservekopie voor Claude</summary>
 <div class="bar" style="margin-top:8px"><button id="bkm" type="button">💾 Reservekopie maken</button><button id="bkr" type="button">♻ Terugzetten uit bestand</button><input id="bkf" type="file" accept=".json,application/json" style="display:none"></div>
 <textarea id="bkt" rows="4" placeholder="Of plak hier de reservekopie-tekst" style="width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:12px monospace;box-sizing:border-box"></textarea>
 <div class="bar" style="margin-top:6px"><button id="bkp" type="button">♻ Terugzetten uit tekst</button></div>
@@ -373,7 +373,8 @@ async function ensureTok(){
  await refP}
 const canEdit=()=>!SBMODE||!!AUTH;
 function needLogin(){if(canEdit())return false;$("#lgr").textContent="";$("#lg").classList.add("on");setTimeout(()=>$("#lge").focus(),50);return true}
-function lgBtn(){const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om op te slaan"}
+const BEHEER="januszeist@hotmail.com";
+function lgBtn(){$("#bkd").style.display=(!SBMODE&&DB)||(SBMODE&&AUTH&&String(AUTH.email).toLowerCase()===BEHEER)?"":"none";const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om op te slaan"}
 const sbCol={
  doc:id=>({
   set:async d=>{inflight++;lastEdit=Date.now();try{await sbf("?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,data:d,updated_at:new Date().toISOString()})})}finally{inflight--;lastEdit=Date.now()}},
