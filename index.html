@@ -32,14 +32,14 @@ h1{margin:0 0 4px;font-size:22px}
 <span class="tot" id="tot"></span>
 </div>
 <div class="bar" id="ser" style="margin-top:10px"></div>
-<div id="findwrap"><button id="find" type="button" aria-label="Zoek nieuwe puzzels">Zoek nieuwe puzzels</button></div>
+<div id="findwrap" style="display:none"><button id="find" type="button" aria-label="Zoek nieuwe puzzels">Zoek nieuwe puzzels</button></div>
 <div id="found"></div>
 <p class="sub" id="sv" style="margin:6px 0 0"></p>
 <button id="lgb" type="button" style="display:none"></button>
 <details id="bkd" style="margin-top:10px;display:none"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">Reservekopie voor Claude</summary>
 <div class="bar" style="margin-top:8px"><button id="bkm" type="button">💾 Reservekopie maken</button><button id="bkr" type="button">♻ Terugzetten uit bestand</button><input id="bkf" type="file" accept=".json,application/json" style="display:none"></div>
 <textarea id="bkt" rows="4" placeholder="Of plak hier de reservekopie-tekst" style="width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:12px monospace;box-sizing:border-box"></textarea>
-<div class="bar" style="margin-top:6px"><button id="bkp" type="button">♻ Terugzetten uit tekst</button></div>
+<div class="bar" style="margin-top:6px"><button id="bkp" type="button">♻ Terugzetten uit tekst</button><button id="bkn" type="button" style="display:none">➕ Nieuwe puzzels overnemen</button></div>
 <p class="sub" id="bkmsg" style="margin:6px 0 0"></p></details>
 <p class="sub" id="msg" style="margin:6px 0 0"></p>
 </header>
@@ -301,6 +301,7 @@ $("#exp").onclick=async()=>{
 };
 
 $("#find").onclick=async()=>{
+ if(SBMODE){const b=$("#found");b.innerHTML="";const p=document.createElement("p");p.className="sub";p.textContent="Zoeken werkt alleen in de Claude-link. Zoek daar, voeg de titels toe, maak een reservekopie en neem de nieuwe puzzels hier over met \"Nieuwe puzzels overnemen\".";b.appendChild(p);return}
  if(needLogin())return;
  const box=$("#found");
  const say=t=>{box.innerHTML="";const p=document.createElement("p");p.className="sub";p.textContent=t;box.appendChild(p)};
@@ -374,7 +375,7 @@ async function ensureTok(){
 const canEdit=()=>!SBMODE||!!AUTH;
 function needLogin(){if(canEdit())return false;$("#lgr").textContent="";$("#lg").classList.add("on");setTimeout(()=>$("#lge").focus(),50);return true}
 const BEHEER="januszeist@hotmail.com";
-function lgBtn(){$("#bkd").style.display=(!SBMODE&&DB)||(SBMODE&&AUTH&&String(AUTH.email).toLowerCase()===BEHEER)?"":"none";const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om op te slaan"}
+function lgBtn(){const isB=SBMODE&&AUTH&&String(AUTH.email).toLowerCase()===BEHEER,fine=(!SBMODE&&DB)||isB;$("#bkd").style.display=fine?"":"none";$("#findwrap").style.display=fine?"":"none";$("#bkn").style.display=isB?"":"none";const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om op te slaan"}
 const sbCol={
  doc:id=>({
   set:async d=>{inflight++;lastEdit=Date.now();try{await sbf("?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,data:d,updated_at:new Date().toISOString()})})}finally{inflight--;lastEdit=Date.now()}},
@@ -423,6 +424,7 @@ async function dbInit(){
   try{if(typeof claude==="undefined")throw 0;const user=await claude.use("user"),db=await claude.use("db");UID=user?await user.id():null;DB=db}catch(e){DB=null}
   if(DB&&UID)sbErr+=" Tijdelijk opgeslagen in je eigen Claude-account; dit wordt niet gedeeld.";
  }
+ lgBtn();
  if(!DB||!UID){setSv(sbErr+" Je vinkjes blijven alleen in deze browser en kunnen verdwijnen.",1);return}
  if(sbErr){SBW=sbErr;setSv(sbErr,1)}
  if(0){setSv("Opslaan in je account is niet beschikbaar. Je vinkjes blijven alleen in deze browser en kunnen verdwijnen.",1);return}
@@ -485,6 +487,17 @@ function bkApply(txt){
    for(const e of extra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});
    wrote();bkMsg("Reservekopie teruggezet.")}catch(e){bkMsg("Terugzetten in de opslag is mislukt. Probeer het opnieuw.",1)}
   draw()},"Reservekopie terugzetten?")}
+$("#bkn").onclick=async()=>{
+ const t=$("#bkt").value.trim();if(!t){bkMsg("Plak eerst de tekst van de reservekopie uit de Claude-link.",1);return}
+ let d;try{d=JSON.parse(t)}catch(e){bkMsg("Dit is geen geldige reservekopie.",1);return}
+ if(!d||d.app!=="wasgij"||!Array.isArray(d.extra)){bkMsg("Dit is geen reservekopie van deze pagina.",1);return}
+ if(needLogin()||!canEdit())return;
+ let nw=0,old=0;const add=[];
+ d.extra.forEach(e=>{if(e&&typeof e.series==="string"&&typeof e.en==="string"){const x={series:e.series,nr:e.nr,en:String(e.en).slice(0,200),nl:typeof e.nl==="string"?e.nl.slice(0,200):"",note:typeof e.note==="string"?e.note.slice(0,200):""};if(addItem(x)){extra.push(x);add.push(x);nw++}else old++}});
+ if(!nw){bkMsg("Geen nieuwe puzzels gevonden"+(old?" ("+old+" stonden er al).":"."));return}
+ save();
+ try{for(const x of add)await dbExtra(x);bkMsg(nw+" nieuwe puzzel"+(nw>1?"s":"")+" toegevoegd"+(old?", "+old+" stonden er al.":"."))}catch(e){bkMsg("Opslaan is mislukt. Probeer het opnieuw.",1)}
+ draw()};
 $("#bkr").onclick=()=>$("#bkf").click();
 $("#bkf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bkApply(String(r.result));r.readAsText(f);e.target.value=""};
 $("#bkp").onclick=()=>{const t=$("#bkt").value.trim();if(!t){bkMsg("Plak eerst de tekst van de reservekopie.",1);return}bkApply(t)};
