@@ -354,7 +354,7 @@ $("#find").onclick=async()=>{
 let DB=null,UID=null,migrated=false;
 const setSv=(t,bad)=>{const e=$("#sv");e.textContent=t;e.style.color=bad?"#c0392b":"var(--mut)"};
 const SB_URL="https://bfbgdszjzjhcsloljcqi.supabase.co",SB_KEY="sb_publishable_wo9aFq8dV_SEkqBKlu-HrQ_WEt6fOtc",SB_TABLE="wasgij";
-let SBMODE=false,inflight=0,lastEdit=0,lastSig="";
+let busy=false,SBMODE=false,inflight=0,lastEdit=0,lastSig="";
 async function sbf(path,opt){
  try{await ensureTok()}catch(e){}
  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
@@ -431,6 +431,7 @@ async function dbInit(){
  const timer=setTimeout(()=>setSv("Je account is nog niet bereikbaar. Wijzigingen worden misschien niet opgeslagen.",1),10000);
  try{dcol().onSnapshot(async snap=>{
   clearTimeout(timer);
+  if(busy)return;
   if(!snap.metadata.fromCache&&!migrated){
    migrated=true;
    if(snap.empty&&canEdit()&&(Object.keys(own).length||extra.length||people.ow.length||people.bo.length)){
@@ -481,12 +482,14 @@ function bkApply(txt){
   if(d.people&&Array.isArray(d.people.ow)&&Array.isArray(d.people.bo))people={ow:d.people.ow.filter(x=>typeof x==="string"),bo:d.people.bo.filter(x=>typeof x==="string")};
   if(Array.isArray(d.extra))d.extra.forEach(e=>{if(e&&typeof e.series==="string"&&typeof e.en==="string"&&addItem(e))extra.push(e)});
   save();inflight=0;lastSig="";
-  try{for(const k of old)if(!own[k])await dcol().doc("o:"+k).delete();
-   for(const k of Object.keys(own))await dcol().doc("o:"+k).set(Object.assign({k},own[k]));
-   await dcol().doc("people").set({ow:people.ow,bo:people.bo});
-   for(const e of extra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});
-   wrote();bkMsg("Reservekopie teruggezet.")}catch(e){bkMsg("Terugzetten in de opslag is mislukt. Probeer het opnieuw.",1)}
-  draw()},"Reservekopie terugzetten?")}
+  const cOwn=JSON.parse(JSON.stringify(own)),cPeople=JSON.parse(JSON.stringify(people)),cExtra=JSON.parse(JSON.stringify(extra));
+  busy=true;
+  try{for(const k of old)if(!cOwn[k])await dcol().doc("o:"+k).delete();
+   for(const k of Object.keys(cOwn))await dcol().doc("o:"+k).set(Object.assign({k},cOwn[k]));
+   await dcol().doc("people").set({ow:cPeople.ow,bo:cPeople.bo});
+   for(const e of cExtra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});
+   busy=false;own=cOwn;people=cPeople;wrote();bkMsg("Reservekopie teruggezet.")}catch(e){busy=false;bkMsg("Terugzetten in de opslag is mislukt. Probeer het opnieuw.",1)}
+  busy=false;draw()},"Reservekopie terugzetten?")}
 $("#bkn").onclick=async()=>{
  const t=$("#bkt").value.trim();if(!t){bkMsg("Plak eerst de tekst van de reservekopie uit de Claude-link.",1);return}
  let d;try{d=JSON.parse(t)}catch(e){bkMsg("Dit is geen geldige reservekopie.",1);return}
