@@ -25,7 +25,7 @@ h1{margin:0 0 4px;font-size:22px}
 </style>
 <header>
 <h1>Wasgij puzzels</h1>
-<p class="sub">Eén kolom per reeks. Log in om puzzels aan te vinken of te wijzigen; zonder inloggen kun je alleen kijken.</p>
+<p class="sub">Eén kolom per reeks. Zonder inloggen kun je alles bekijken en uitproberen, maar wijzigingen worden niet opgeslagen. Log in om echt te wijzigen.</p>
 <div class="bar">
 <button data-f="all" class="on">Alles</button><button data-f="own">In bezit</button><button data-f="miss">Ontbreekt</button><button data-f="lent">Uitgeleend</button>
 <button id="exp">Kopieer mijn lijst</button>
@@ -112,7 +112,7 @@ h1{margin:0 0 4px;font-size:22px}
 </style>
 <div id="board"></div>
 <div id="pk"><div class="pkc"><p id="pkq"></p><span id="pkt"></span><div id="pko"></div><div id="pkc2"><input id="pki" placeholder="Eigen naam toevoegen" maxlength="40" autocomplete="off"><button id="pka" type="button">Toevoegen</button></div><div class="pkb"><button id="pks" type="button"></button><button id="pkn" type="button">Annuleren</button></div></div></div>
-<div id="lg"><form id="lgf"><p>Inloggen om te wijzigen</p><span>Zonder inloggen kun je alleen kijken.</span><input id="lge" type="email" placeholder="E-mailadres" autocomplete="username" required><input id="lgp" type="password" placeholder="Wachtwoord" autocomplete="current-password" required><div class="er" id="lgr"></div><div class="bt"><button type="button" id="lgn">Annuleren</button><button type="submit" class="y" id="lgy">Inloggen</button></div></form></div>
+<div id="lg"><form id="lgf"><p>Inloggen om te wijzigen</p><span>Alleen met inloggen worden wijzigingen opgeslagen.</span><input id="lge" type="email" placeholder="E-mailadres" autocomplete="username" required><input id="lgp" type="password" placeholder="Wachtwoord" autocomplete="current-password" required><div class="er" id="lgr"></div><div class="bt"><button type="button" id="lgn">Annuleren</button><button type="submit" class="y" id="lgy">Inloggen</button></div></form></div>
 <div id="dlg"><div><p id="dq"></p><span id="dt"></span><div class="bt"><button id="dn">Annuleren</button><button id="dy" class="y">Ja</button></div></div></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -207,11 +207,11 @@ function pick(o){
  const add=()=>{const v=$("#pki").value.trim().slice(0,40);if(!v)return;closePk();o.onPick(v,true)};
  $("#pka").onclick=add;$("#pki").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
  $("#pkn").onclick=closePk;$("#pk").classList.add("on")}
-function pickOwner(k,head){if(needLogin())return;const r=rec(k);pick({q:"Wie is de eigenaar?",t:head,opts:owners().map(n=>({l:n,v:n,on:r.o===n})),custom:true,skip:r.o?"Eigenaar wissen":null,
+function pickOwner(k,head){const r=rec(k);pick({q:"Wie is de eigenaar?",t:head,opts:owners().map(n=>({l:n,v:n,on:r.o===n})),custom:true,skip:r.o?"Eigenaar wissen":null,
  onPick:(v,c)=>{if(c)addPerson("ow",v);mutate(k,x=>{x.o=v})},onSkip:()=>mutate(k,x=>{x.o=""})})}
-function pickLend(k,head){if(needLogin())return;pick({q:"Aan wie leen je deze puzzel uit?",t:head,opts:borrowers().map(n=>({l:n,v:n})),custom:true,
+function pickLend(k,head){pick({q:"Aan wie leen je deze puzzel uit?",t:head,opts:borrowers().map(n=>({l:n,v:n})),custom:true,
  onPick:(v,c)=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.ls=Date.now()})}})}
-function pickReturn(k,head){if(needLogin())return;const r=rec(k);pick({q:"Uitgeleend aan "+r.l,t:head,opts:[{l:"Retour ontvangen",v:"ret"},{l:"Uitlening annuleren (was niet uitgeleend)",v:"cancel"}],custom:false,
+function pickReturn(k,head){const r=rec(k);pick({q:"Uitgeleend aan "+r.l,t:head,opts:[{l:"Retour ontvangen",v:"ret"},{l:"Uitlening annuleren (was niet uitgeleend)",v:"cancel"}],custom:false,
  onPick:v=>mutate(k,x=>{if(v==="ret")x.h=(x.h||[]).concat([{n:x.l,f:x.ls||0,t:Date.now()}]);x.l="";x.ls=0})})}
 function ask(t,has,ok,q){
  $("#dq").textContent=q||(has?"Verwijderen uit je collectie?":"Toevoegen aan je collectie?");
@@ -221,7 +221,8 @@ function ask(t,has,ok,q){
 }
 
 const key=(s,n)=>s.id+"-"+n;
-function save(){try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}window.claude?.hot?.snapshot(()=>({own,extra,people}))}
+function save(){if(SBMODE&&!AUTH){setSv("Voorbeeld: deze wijziging wordt niet opgeslagen en verdwijnt bij verversen. Log in om echt te wijzigen.");return}
+ try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}window.claude?.hot?.snapshot(()=>({own,extra,people}))}
 function draw(){
  const b=$("#board"),sy=window.scrollY,sx=window.scrollX,bl=b.scrollLeft;
  b.style.minHeight=b.offsetHeight+"px";
@@ -266,7 +267,7 @@ function drawInner(){
     tt.appendChild(mt);
     if(rc.h&&rc.h.length){const hh=document.createElement("small");hh.className="hist";hh.textContent="Eerder geleend door: "+histText(rc.h);tt.appendChild(hh)}
    }
-   r.querySelector("input").onclick=e=>{e.preventDefault();if(needLogin())return;
+   r.querySelector("input").onclick=e=>{e.preventDefault();
     if(has){const rc=rec(k),extra2=rc.o||rc.l||(rc.h&&rc.h.length)?" (eigenaar en uitleengegevens worden ook gewist)":"";ask(head+extra2,true,()=>{delete own[k];save();dbOwn(k,false);draw()})}
     else pick({q:"Toevoegen aan je collectie?",t:head+". Kies de eigenaar.",opts:owners().map(n=>({l:n,v:n})),custom:true,skip:"Toevoegen zonder eigenaar",
      onPick:(v,c)=>{if(c)addPerson("ow",v);addOwn(k,v)},onSkip:()=>addOwn(k,"")})};
@@ -367,7 +368,7 @@ async function ensureTok(){
  await refP}
 const canEdit=()=>!SBMODE||!!AUTH;
 function needLogin(){if(canEdit())return false;$("#lgr").textContent="";$("#lg").classList.add("on");setTimeout(()=>$("#lge").focus(),50);return true}
-function lgBtn(){const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om te wijzigen"}
+function lgBtn(){const b=$("#lgb");b.style.display=SBMODE?"":"none";b.textContent=AUTH?"Uitloggen ("+(AUTH.email||"ingelogd")+")":"🔒 Inloggen om op te slaan"}
 const sbCol={
  doc:id=>({
   set:async d=>{inflight++;lastEdit=Date.now();try{await sbf("?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,data:d,updated_at:new Date().toISOString()})})}finally{inflight--;lastEdit=Date.now()}},
@@ -391,7 +392,7 @@ const dcol=()=>SBMODE?sbCol:DB.collection("data/users/"+UID);
 let lastSave=0,stampP=Promise.resolve();
 const fmtT=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" om "+p(d.getHours())+":"+p(d.getMinutes())+" uur"};
 let SBW="";
-function showSaved(){lgBtn();if(!SBMODE&&SBW){setSv(SBW,1);return}if(SBMODE&&!AUTH){setSv("Je bekijkt de gedeelde lijst. Log in om te wijzigen.");return}const w=SBMODE?"de gedeelde database":"je account";setSv(lastSave?"Opgeslagen in "+w+" op "+fmtT(lastSave)+".":"Opgeslagen in "+w+".")}
+function showSaved(){lgBtn();if(!SBMODE&&SBW){setSv(SBW,1);return}if(SBMODE&&!AUTH){setSv("Je bekijkt de gedeelde lijst. Je mag uitproberen, maar wijzigingen worden niet opgeslagen. Log in om echt te wijzigen.");return}const w=SBMODE?"de gedeelde database":"je account";setSv(lastSave?"Opgeslagen in "+w+" op "+fmtT(lastSave)+".":"Opgeslagen in "+w+".")}
 function wrote(){if(!canEdit())return;lastSave=Date.now();showSaved();stampP=stampP.then(()=>dcol().doc("meta").set({t:lastSave})).catch(()=>{})}
 async function dbPeople(){if(!DB||!UID||!canEdit())return;try{await dcol().doc("people").set({ow:people.ow,bo:people.bo});wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
 async function dbOwn(k,on){if(!DB||!UID||!canEdit())return;try{const r=dcol().doc("o:"+k);if(on)await r.set(Object.assign({k},rec(k)));else await r.delete();wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
