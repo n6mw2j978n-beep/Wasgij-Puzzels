@@ -339,7 +339,7 @@ const SB_URL="https://bfbgdszjzjhcsloljcqi.supabase.co",SB_KEY="sb_publishable_w
 let SBMODE=false,inflight=0,lastEdit=0,lastSig="";
 async function sbf(path,opt){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
- try{const r=await fetch(SB_URL+"/rest/v1/"+SB_TABLE+path,Object.assign({signal:c.signal,cache:"no-store"},opt,{headers:Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},opt&&opt.headers)}));
+ try{const r=await fetch(SB_URL+"/rest/v1/"+SB_TABLE+path,Object.assign({signal:c.signal,cache:"no-store"},opt,{headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt&&opt.headers)}));
   if(!r.ok){const m=await r.text().catch(()=>"");const e=new Error("HTTP "+r.status+" "+m.slice(0,200));e.status=r.status;throw e}
   return r}finally{clearTimeout(t)}}
 const sbCol={
@@ -384,7 +384,7 @@ function purge(){
 async function dbInit(){
  setSv("Opslag in je account wordt geladen…");
  let sbErr="";
- try{await sbf("?select=id&limit=1");SBMODE=true;DB=sbCol;UID="shared"}catch(e){SBMODE=false;sbErr=e&&e.status===404?"De tabel \""+SB_TABLE+"\" bestaat nog niet in Supabase (voer de SQL uit).":e&&e.status===401||e&&e.status===403?"Geen toegang tot Supabase (controleer de rechten/policies).":"Supabase is niet bereikbaar."}
+ try{await sbf("?select=id&limit=1");SBMODE=true;DB=sbCol;UID="shared"}catch(e){SBMODE=false;sbErr=e&&e.status===404?"De tabel \""+SB_TABLE+"\" bestaat nog niet in Supabase (voer de SQL uit).":e&&(e.status===401||e.status===403)?"Geen toegang tot Supabase ("+e.message+").":"Supabase is niet bereikbaar."}
  if(!SBMODE){
   try{if(typeof claude==="undefined")throw 0;const user=await claude.use("user"),db=await claude.use("db");UID=user?await user.id():null;DB=db}catch(e){DB=null}
   if(DB&&UID)sbErr+=" Tijdelijk opgeslagen in je eigen Claude-account; dit wordt niet gedeeld.";
