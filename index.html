@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasgij puzzels: mijn collectie</title>
+<meta name="claude:search" content="Overzicht van alle verschenen Wasgij-puzzels, met per reeks een kolom (Original, Destiny, Mystery, Christmas, Retro, Junior en meer) met nummer en naam. Je vinkt aan welke puzzels je in bezit hebt en ziet per reeks hoeveel er nog ontbreken. Verzamellijst of checklist voor legpuzzelverzamelaars.">
+<style>
+:root{--acc2:#8f3f12;--onacc:#fff;--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e2ded4;--acc:#b4531b;--ok:#2f7d4f;--okbg:#e6f3ea}
+@media(prefers-color-scheme:dark){:root{--acc2:#b8602a;--onacc:#1f1308;--bg:#17191c;--card:#22252a;--ink:#eceae4;--mut:#9aa0a8;--line:#363a41;--acc:#e08a52;--ok:#6fcf97;--okbg:#1f3328}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 16px 8px;position:sticky;left:0}
+h1{margin:0 0 4px;font-size:22px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.bar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tot{margin-left:auto;font-weight:600;font-size:14px}
+</style>
+<header>
+<h1>Wasgij puzzels</h1>
+<p class="sub">Vink aan wat je al hebt. Eén kolom per reeks. Je vinkjes blijven bewaard in deze browser.</p>
+<div class="bar">
+<button data-f="all" class="on">Alles</button><button data-f="own">In bezit</button><button data-f="miss">Ontbreekt</button><button data-f="lent">Uitgeleend</button>
+<button id="exp">Kopieer mijn lijst</button>
+<span class="tot" id="tot"></span>
+</div>
+<div class="bar" id="ser" style="margin-top:10px"></div>
+<div id="findwrap"><button id="find" type="button" aria-label="Zoek nieuwe puzzels">Zoek nieuwe puzzels</button></div>
+<div id="found"></div>
+<p class="sub" id="sv" style="margin:6px 0 0"></p>
+<p class="sub" id="msg" style="margin:6px 0 0"></p>
+</header>
+<style>
+#board{display:flex;gap:14px;overflow-x:auto;padding:8px 16px 40px;align-items:flex-start}
+.col{flex:0 0 310px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ch{position:sticky;top:0;background:var(--card);padding:12px;border-bottom:1px solid var(--line);z-index:1}
+.ch b{display:block;font-size:16px}
+.ch span{font-size:12px;color:var(--mut)}
+.pb{height:5px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--ok);width:0}
+.it{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}
+.it.own{background:var(--okbg)}
+.it input{width:24px;height:24px;flex:none;accent-color:var(--ok);cursor:pointer;margin:0 2px}
+.nr{flex:none;min-width:30px;text-align:center;font-size:12px;font-weight:700;background:var(--bg);border-radius:6px;padding:2px 4px}
+.tt{flex:1;min-width:0;font-size:14px}
+.tt small{display:block;color:var(--mut);font-size:11px}
+.th{flex:none;width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--acc);font-size:18px;line-height:1}
+.th small{font-size:9px;font-weight:600}
+.th:hover{border-color:var(--acc)}
+
+#pk{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#pk.on{display:flex}
+.pkc{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:380px;width:100%;max-height:92vh;overflow:auto}
+#pkq{margin:0 0 4px;font-weight:700}#pkt{display:block;margin-bottom:12px;color:var(--mut);font-size:14px}
+#pko{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#pk button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer}
+#pko button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#pkc2{display:flex;gap:8px;margin-bottom:12px}
+#pki{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+.pkb{display:flex;gap:8px;flex-wrap:wrap}.pkb button{flex:1}
+.it.tap{cursor:pointer}
+.cv{color:var(--mut);font-size:11px;margin-left:6px}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.chip.ph{color:var(--mut);border-style:dashed}
+.chip.lent{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.hist{color:var(--mut);font-size:11px;margin-top:4px;display:block}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#dlg.on{display:flex}
+#dlg div{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:340px;width:100%}
+#dlg p{margin:0 0 6px;font-weight:600}#dlg span{display:block;margin-bottom:14px;color:var(--mut);font-size:14px}
+#dlg .bt{display:flex;gap:8px}#dlg button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}#dlg button.y{background:var(--acc);border-color:var(--acc);color:#fff}
+.it.hide{display:none}
+#ser{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-width:760px;margin:12px auto 0}
+@media(min-width:640px){#ser{grid-template-columns:repeat(5,1fr)}}
+#ser .tile{position:relative;background:none;border:0;padding:0;min-height:66px;border-radius:0;color:#fff;font:inherit;cursor:pointer;display:block;width:100%}
+#ser .tile .face{position:absolute;inset:0;overflow:hidden}
+#ser .tile .nt{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+#ser .tile .kn{position:absolute;width:22px;height:22px;border-radius:50%;z-index:2}
+#ser .tile .lb{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;padding:6px 14px;text-align:center;font-weight:700;font-size:14px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#ser .tile .lb small{font-weight:600;font-size:12px;opacity:.9}
+#ser .tile.on .face{box-shadow:inset 0 0 0 3px var(--ink)}
+#ser .tile:hover .face{filter:brightness(1.1)}
+#ser .tile:focus-visible{outline:3px solid var(--ok);outline-offset:2px;z-index:4}
+.col.one{flex:1 1 auto;max-width:560px}
+#findwrap{display:flex;justify-content:center;margin:16px 0 6px}
+#find{background:var(--acc);color:var(--onacc);border:0;border-radius:12px;padding:13px 26px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#find:hover{filter:brightness(1.08)}#find:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+#found{max-width:640px;margin:8px auto 0}
+#found .sub{text-align:center}
+.nf{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+.nf .tx{flex:1;min-width:0;font-size:14px}.nf small{display:block;color:var(--mut);font-size:12px}
+.nf button,.fa{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+.fa{display:block;margin:8px auto 0;background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+</style>
+<div id="board"></div>
+<div id="pk"><div class="pkc"><p id="pkq"></p><span id="pkt"></span><div id="pko"></div><div id="pkc2"><input id="pki" placeholder="Eigen naam toevoegen" maxlength="40" autocomplete="off"><button id="pka" type="button">Toevoegen</button></div><div class="pkb"><button id="pks" type="button"></button><button id="pkn" type="button">Annuleren</button></div></div></div>
+<div id="dlg"><div><p id="dq"></p><span id="dt"></span><div class="bt"><button id="dn">Annuleren</button><button id="dy" class="y">Ja</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const S=[
+{id:"or",n:"Original",d:[
+[1,"Sunday Drivers!"],[2,"Happy Holidays!"],[3,"Full Monty Fever!"],[4,"A Day to Remember!"],[5,"Late Booking!"],[6,"Blooming Marvellous!"],[7,"Bear Necessities!"],[8,"High Tide!"],[9,"Home Improvements!"],[10,"Antique Hunt!"],[11,"Beauty Salon!"],[12,"The Mouth of the River!"],[13,"Calendar Girls!"],[14,"Football Madness!"],[15,"Run Like the Wind!"],[16,"Catch of the Day!"],[17,"Ballroom Blushes!"],[18,"Uproar at the Vets!"],[19,"Cone-gestion!"],[20,"Fishy Business!"],[21,"Football Fever!"],[22,"Wasgij Studio Tour!","1500 st."],[23,"The Bake Off!"],[24,"A Very Merry Holiday!"],[25,"Deal Breaker!"],[26,"Celebrity Chief Chef!"],[27,"The 20th Party Parade!","2x1000"],[28,"Dropping the Weight!"],[29,"Catching Wedding Fever!"],[30,"Strictly Can't Dance!"],[31,"Safari Surprise!"],[32,"The Big Weigh In!"],[33,"Calm on the Canal!"],[34,"A Piece of Pride!"],[35,"Car Boot Capers!"],[36,"New Year Resolutions!"],[37,"Holiday Fiasco!"],[38,"Market Meltdown!"],[39,"Chinese New Year!"],[40,"25th Anniversary Garden Party!","2x1000"],[41,"The Restore Store!"],[42,"Rule the Runway!"],[43,"Aquarium Antics!"],[44,"Wasgij Summer Games!"],[45,"Moving Day!"],[46,"Middle Aisle Madness!"],[47,"Boating Bedlam!"],[48,"What Happens in Vegas!"],[49,"Padel Panic!"],[50,"Moon Landing Madness!"]]},
+{id:"de",n:"Destiny",d:[
+[1,"The Best Days of Our Lives!","2x1000"],[2,"The Proposal!"],[3,"The Sands of Time!"],[4,"Olympic Odyssey!"],[5,"Time Travel!"],[6,"Child's Play!"],[7,"Rock Around the Clock!"],[8,"High Season!"],[9,"Super Models!"],[10,"High Street Hassle!"],[11,"The Office!"],[12,"Market Mayhem!"],[13,"Commuting Chaos!"],[14,"How Times Have Changed!"],[15,"Shopping Shake Up!"],[16,"Old Time Rockers!"],[17,"Paying the Price!"],[18,"Fast Food Frenzy!"],[19,"The Puzzlers Arms!"],[20,"The Toy Shop!"],[21,"Highway Hold-Up!"],[22,"Trip to the Tip!"],[23,"Theme Park Thrills!"],[24,"Business as Usual!"],[25,"Games Night!"],[26,"Organic Overload!"],[27,"Café to Latte!"],[28,"Dad Cave!"],[29,"Pitch Perfect!"],[30,"Harvesting Happiness!"],[31,"Home Delivery!"],[32,"Passion for Fashion!"]]},
+{id:"my",n:"Mystery",d:[
+[1,"Wasgij Express!"],[2,"Stop the Clock!"],[3,"Drama at the Opera!"],[4,"Live Entertainment!"],[5,"Sunday Lunch!"],[6,"Camping Commotion!"],[7,"Everything Must Go!"],[8,"The Final Hurdle!"],[9,"Great Train Robbery!"],[10,"Spring Has Sprung!"],[11,"Childcare!"],[12,"The Unusual Suspects!"],[13,"A Purrrfect Escape!"],[14,"The Hound of the Wasgijville!"],[15,"A Typical British BBQ!"],[16,"Birthday Surprise!"],[17,"Catching a Break!"],[18,"Grabbing a Quick Bite!"],[19,"Bingo Blunder!"],[20,"Mountain Mayhem!"],[21,"Trouble Brewing!"],[22,"Wasgij Winter Games!"],[23,"Pooch Parlour!"],[24,"Blight at the Museum!"],[25,"Eurosound Contest!"],[26,"Date Night!"],[27,"A Close Shave!"],[28,"Feline Frenzy!"],[29,"Donation Debacle!"],[30,"Bullseye!"],[31,"Gender Reveal!"],[32,"Big Night Out!"]]},
+{id:"ch",n:"Christmas",d:[
+[1,"Special Delivery!"],[2,"True Love, Cinderella!"],[3,"Short Circuit!"],[4,"White Christmas!"],[5,"That Warm Christmas Feeling!"],[6,"A Very Merry Christmas!"],[7,"A Christmas Stuffing!"],[8,"Christmas Getaway!"],[9,"A Bright Christmas Night!"],[10,"The Mystery Shopper!"],[11,"Double Trouble!"],[12,"The Big Turn On!","2x1000"],[13,"Turkey's Delight!","2x1000"],[14,"Santa's Little Helpers!","2x1000"],[15,"Santa's Unexpected Delivery!","2x1000"],[16,"The Christmas Show!","2x1000"],[17,"Elf Inspection!","2x1000"],[18,"Gingerbread Showstopper!","2x1000"],[19,"Santa Dash!","2x1000"],[20,"Spirits of Christmas!","2x1000"],[21,"A Very Merry Makeover!","2x1000"],[22,"Not So Silent Night!","2x1000"]]},
+{id:"ro",n:"Retro Original",d:[
+[1,"Sunday Drivers!"],[2,"Happy Holidays!"],[3,"Full Monty Fever!"],[4,"A Day to Remember!"],[5,"Late Booking!"],[6,"Blooming Marvellous!"],[7,"Bear Necessities!"],[8,"High Tide!"],[9,"Home Improvements!"],[10,"Antique Hunt!"],[11,"Beauty Salon!"]]},
+{id:"rd",n:"Retro Destiny",d:[
+[1,"The Best Days of Our Lives!"],[2,"The Proposal!"],[3,"The Sands of Time!"],[4,"The Wasgij Games!"],[5,"Time Travel!"],[6,"Child's Play!"],[7,"Rock Around the Clock!"],[8,"High Season!"],[9,"Super Models!"],[10,"High Street Hassle!"],[11,"The Office!"]]},
+{id:"rm",n:"Retro Mystery",d:[
+[1,"Wasgij Express!"],[2,"Stop the Clock!"],[3,"Drama at the Opera!"],[4,"Live Entertainment!"],[5,"Sunday Lunch!"],[6,"Camping Commotion!"],[7,"Everything Must Go!"],[8,"The Final Hurdle!"],[9,"Great Train Robbery!"],[10,"Spring Has Sprung!"],[11,"Childcare!"]]},
+{id:"ju",n:"Junior",d:[
+[1,"Iced Screams!"],[2,"Popcorn Power-Up!"],[3,"Enchanted Encounters!"],[4,"Alien Invasion!"],[5,"Ancient Antics!","240 st."]]},
+{id:"pe",n:"Pieces of Evidence",d:[[1,"The Last Voyage!","set van 3"]]},
+{id:"wi",n:"What If",d:[[1,"Money Grows on Trees?"],[2,"What If Dinosaurs Still Existed?"]]},
+{id:"im",n:"Imagine",d:[[1,"Conservative / Labour / Lib Dem Win"],[2,"If the Wheel Had Not Been Invented"],[3,"Slumber Party"]]},
+{id:"bt",n:"Back To",d:[[1,"Basics"],[2,"A 14th Century Castle"],[3,"Barbers and Beehives"]]},
+{id:"mi",n:"Mini Wasgij",d:[[1,"Weed Killer"],[2,"Safari Splash"],[3,"Monkey Business"],[4,"Open Wide"],[5,"Barbecue Fun"],[6,"Anyone for Tennis"],[7,"Mountain Course"],[8,"Animal Friends"],[9,"High and Dry"]]},
+{id:"sp",n:"Speciale edities",d:[
+["S1","Original: Mickey's Party! (Disney)"],["S2","Original: Efteling, World of Sindbad!"],["S3","Mystery: Efteling, World of Wonders!"],["S4","Mystery: Wallace & Gromit, Wing and a Miss!"],["S5","Destiny: 170 Years of Jumbo!"],["S6","Destiny: 15th Anniversary, A Royal Knees-up!","2x1000"],["S7","Christmas Adventkalender: Look Out Below!"],["S8","Christmas Adventkalender: Reindeer Rumpus!"],["S9","Christmas Adventkalender: Christmas TV Special"]]}
+];
+const NLO={1:"Zondagsrijders!",2:"Vakantiepret!",3:"Werk aan de weg!",4:"Een dag om nooit te vergeten!",5:"Last-minute boeking!",6:"Het groeit als kool!",7:"Bereleuk hier!",8:"Vloed!",9:"Klein verbouwinkje!",10:"Antiekjacht!",11:"Schoonheidssalon!",12:"De monding van de rivier!",13:"Dansmariekes!",14:"Voetbalgekte!",15:"Lopend buffet!",16:"Vangst van de dag!",17:"Stijldansen!",18:"De dierenarts!",19:"Pitstop!",20:"Linke soep!",21:"Voetbalkoorts!",22:"Rondleiding door de Wasgij Studio's!",23:"Heel het dorp bakt!",24:"Een heel fijne vakantie!",25:"Elk voordeel heeft zijn nadeel!",26:"Beroemde Meester Koks!",27:"De 20ste Jubileumparade!",28:"Afvalrace!",29:"Vang het Boeket!",30:"Wals, Tango en Jive!",31:"Safari Spektakel!",32:"Mag het een onsje meer zijn!?",33:"Kalm op het Kanaal!",34:"Een stukje Pride!",35:"Vlooienmarkt Vondsten!",36:"Goede voornemens!",37:"Vakantiefiasco!",38:"Kaasalarm!",39:"Chinees Nieuwjaar!",40:"Tuinfeest ter gelegenheid van het 25-jarig jubileum!",41:"De Herstelwinkel!",42:"Glitter en schitter!",43:"Aquarium Capriolen!",44:"Wasgij Zomerspelen!",45:"Verhuisdag!",46:"Buitenkansjes!",47:"De boot in!",48:"What Happens in Vegas!",49:"Paniek op de padelbaan!",50:"Maanlandinggekte!"};
+const NLD={1:"De mooiste tijd van ons leven!",2:"Het aanzoek!",3:"Verzand verleden!",4:"De Wasgij Spelen!",5:"Tijdreizen!",6:"Kinderspel!",7:"Rock around the Clock!",8:"Hoogseizoen!",9:"Supermodellen?",10:"Chaos in de winkelstraat!",11:"Het Kantoor!",12:"Chaos op de markt!",13:"Woon-Werkverkeer!",14:"Hoe de tijden zijn veranderd!",15:"Winkelwaanzin!",16:"Ouwe rockers!",17:"Het mag wat kosten!",18:"Fast Fast Food Waanzin!",19:"Café de Puzzelhoek!",20:"De Speelgoedwinkel!",21:"Je geld of je rijbewijs!",22:"Alles op één hoop!",23:"Spektakel in het pretpark!",24:"Business as usual!",25:"Spelletjesavond!",26:"Barstensvol Bio!",27:"Van cafetaria naar koffiebar!",28:"De mancave van pa!",29:"Op de camping!",30:"Een gelukkige oogst!",31:"Levering aan huis!",32:"Passie voor mode!"};
+const NLM={1:"Het spoor bijster!",2:"Stop de klok!",3:"Drama bij de opera!",4:"Live Entertainment!",5:"Zondagse lunch!",6:"Onrust op de camping!",7:"Uitverkoop!",8:"De laatste horde!",9:"De Grote Treinroof!",10:"De voorjaarsschoonmaak!",11:"Kinderopvang!",12:"De onverwachte verdachten!",13:"Geen ontkomen aan!?",14:"De Jachthond van Wasgijdorp!",15:"Een echt Britse BBQ!",16:"Verjaardag verrassing!",17:"Kabaal in de keuken!",18:"Een snelle hap!",19:"Bingobedrog!",20:"Vakantie in de bergen!",21:"Leven in de brouwerij!",22:"Wasgij Winterspelen!",23:"Trimsalon Kwispel!",24:"Paniek in het museum!",25:"Eurosound contest!",26:"Een avondje uit!",27:"Vlam in de pan!",28:"Kat-en-muisspel!",29:"Donatiedebacle!",30:"Schot in de roos!",31:"Gender Reveal!"};
+const NLC={1:"Speciale levering!",2:"Assepoester!",3:"Kortsluiting!",4:"Witte kerst!",5:"Dat warme kerstgevoel!",6:"Een heel gelukkige kerst!",7:"Een kerstvulling!",8:"Kerstuitstapje!",9:"Een heldere kerstnacht!",10:"De Mystery Shopper!",11:"Paniek in de tent!",12:"Kerst in een heel ander licht!",13:"Geluksvogel?",14:"Santa's helpertjes!",15:"Kerstsurprise!",16:"De Grote Kerstshow!",17:"Elfinspectie!",18:"Spectaculaire Speculaas!",19:"Kerstrun!",20:"De geesten van Kerstmis!",21:"Een feestelijke make-over!",22:"Niet zo'n stille nacht!"};
+const NL={or:NLO,ro:NLO,de:NLD,rd:NLD,my:NLM,rm:NLM,ch:NLC,
+ju:{1:"IJskoude kreten!",2:"Krachtige kaskrakers!",3:"Betoverde beestenboel!",4:"Invasie van buitenaardse wezens!",5:"Eeuwenoude streken!"},
+pe:{1:"De laatste reis!"},
+sp:{S1:"Original Disney: Mickeys feestje!",S2:"Original Efteling: De Wereld van Sindbad!",S3:"Mystery Efteling: Wereld vol Wonderen!",S4:"Mystery Wallace & Gromit: Vliegensvlug!",S7:"Christmas Adventskalender: Van onderen!",S8:"Christmas Adventskalender: Rendier-ravage!",S9:"Christmas Adventskalender: Kerstmis tv-special"}};
+const E=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAL=["#b4531b","#2f7d4f","#2b6cb0","#8b4f9f","#a8740d"];
+function decorate(){
+ const sb=$("#ser"),t=[...sb.children];if(!t.length)return;
+ const cols=getComputedStyle(sb).gridTemplateColumns.split(" ").length,n=t.length,rows=Math.ceil(n/cols);
+ t.forEach((e,i)=>{
+  const r=Math.floor(i/cols),c=i%cols,col=PAL[(r*2+c)%PAL.length],face=e.querySelector(".face");
+  e.querySelectorAll(".kn,.nt").forEach(x=>x.remove());
+  face.style.background=col;
+  const R=12,tl=r===0&&c===0?R:0,tr=r===0&&c===cols-1?R:0,bl=(r===rows-1&&c===0)||(i===n-1&&c===0)?R:0,br=i===n-1||(r===rows-1&&c===cols-1)?R:0;
+  face.style.borderRadius=`${tl}px ${tr}px ${br}px ${bl}px`;
+  const knob=(side,color)=>{const k=document.createElement("span");k.className="kn";k.style.background=color;
+   if(side==="r"){k.style.right="-12px";k.style.top="50%";k.style.marginTop="-11px"}
+   if(side==="l"){k.style.left="-12px";k.style.top="50%";k.style.marginTop="-11px"}
+   if(side==="b"){k.style.bottom="-12px";k.style.left="50%";k.style.marginLeft="-11px"}
+   if(side==="t"){k.style.top="-12px";k.style.left="50%";k.style.marginLeft="-11px"}
+   e.appendChild(k)};
+  const notch=side=>{const k=document.createElement("span");k.className="nt";
+   if(side==="r"){k.style.right="-13px";k.style.top="50%";k.style.marginTop="-13px"}
+   if(side==="l"){k.style.left="-13px";k.style.top="50%";k.style.marginTop="-13px"}
+   if(side==="b"){k.style.bottom="-13px";k.style.left="50%";k.style.marginLeft="-13px"}
+   if(side==="t"){k.style.top="-13px";k.style.left="50%";k.style.marginLeft="-13px"}
+   face.appendChild(k)};
+  if(c<cols-1&&i+1<n){ if((r+c)%2===0)knob("r",col); else notch("r") }
+  if(c>0){ if((r+c-1)%2===0)notch("l"); else knob("l",col) }
+  if(i+cols<n){ if((r+c)%2===1)knob("b",col); else notch("b") }
+  if(r>0){ if((r-1+c)%2===1)notch("t"); else knob("t",col) }
+ });
+}
+addEventListener("resize",decorate);
+const NLX={};let extra=[];
+function addItem(e){
+ const s=S.find(z=>z.id===e.series);if(!s||s.d.some(x=>String(x[0])===String(e.nr)))return false;
+ s.d.push([e.nr,e.en,e.note||""]);if(e.nl)NLX[s.id+"-"+e.nr]=e.nl;
+ s.d.sort((a,b)=>{const na=typeof a[0]==="number",nb=typeof b[0]==="number";if(na&&nb)return a[0]-b[0];if(na)return -1;if(nb)return 1;return String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})});
+ return true}
+let own={},flt="all",sel="all";
+const OWN_BASE=["Ivonne","Bert & Tineke","Anne & Andrea"],BOR_BASE=[...OWN_BASE,"Lies & Josh","Lisa","Marijke"];
+let people={ow:[],bo:[]};const OPEN={};
+const uniq=a=>[...new Set(a)];
+const owners=()=>uniq([...OWN_BASE,...people.ow]);
+const borrowers=()=>uniq([...BOR_BASE,...people.ow,...people.bo]);
+function rec(k){if(own[k]===1)own[k]={};return own[k]||{}}
+function fmtD(t){if(!t)return"onbekende datum";const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()}
+function histText(hs){const m=new Map();hs.forEach(x=>m.set(x.n,(m.get(x.n)||0)+1));return [...m].map(([n,c])=>c>1?n+" ("+c+"x)":n).join(", ")}
+function addPerson(list,v){if(owners().includes(v)||(list==="bo"&&borrowers().includes(v)))return;people[list].push(v);save();dbPeople()}
+function addOwn(k,o){own[k]={o,l:"",ls:0,h:[]};save();dbOwn(k,true);draw()}
+function mutate(k,fn){const r=rec(k);if(typeof own[k]!=="object")own[k]=r;fn(r);save();dbOwn(k,true);draw()}
+function closePk(){$("#pk").classList.remove("on")}
+function pick(o){
+ $("#pkq").textContent=o.q;$("#pkt").textContent=o.t||"";
+ const box=$("#pko");box.innerHTML="";
+ o.opts.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x.l;if(x.on)b.className="on";b.onclick=()=>{closePk();o.onPick(x.v,false)};box.appendChild(b)});
+ $("#pkc2").style.display=o.custom?"flex":"none";$("#pki").value="";
+ const s=$("#pks");s.style.display=o.skip?"":"none";s.textContent=o.skip||"";s.onclick=()=>{closePk();o.onSkip&&o.onSkip()};
+ const add=()=>{const v=$("#pki").value.trim().slice(0,40);if(!v)return;closePk();o.onPick(v,true)};
+ $("#pka").onclick=add;$("#pki").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
+ $("#pkn").onclick=closePk;$("#pk").classList.add("on")}
+function pickOwner(k,head){const r=rec(k);pick({q:"Wie is de eigenaar?",t:head,opts:owners().map(n=>({l:n,v:n,on:r.o===n})),custom:true,skip:r.o?"Eigenaar wissen":null,
+ onPick:(v,c)=>{if(c)addPerson("ow",v);mutate(k,x=>{x.o=v})},onSkip:()=>mutate(k,x=>{x.o=""})})}
+function pickLend(k,head){pick({q:"Aan wie leen je deze puzzel uit?",t:head,opts:borrowers().map(n=>({l:n,v:n})),custom:true,
+ onPick:(v,c)=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.ls=Date.now()})}})}
+function pickReturn(k,head){const r=rec(k);pick({q:"Uitgeleend aan "+r.l,t:head,opts:[{l:"Retour ontvangen",v:"ret"},{l:"Uitlening annuleren (was niet uitgeleend)",v:"cancel"}],custom:false,
+ onPick:v=>mutate(k,x=>{if(v==="ret")x.h=(x.h||[]).concat([{n:x.l,f:x.ls||0,t:Date.now()}]);x.l="";x.ls=0})})}
+function ask(t,has,ok,q){
+ $("#dq").textContent=q||(has?"Verwijderen uit je collectie?":"Toevoegen aan je collectie?");
+ $("#dt").textContent=t;$("#dlg").classList.add("on");
+ $("#dn").onclick=()=>$("#dlg").classList.remove("on");
+ $("#dy").onclick=()=>{$("#dlg").classList.remove("on");ok()};
+}
+
+const key=(s,n)=>s.id+"-"+n;
+function save(){try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}window.claude?.hot?.snapshot(()=>({own,extra,people}))}
+function draw(){
+ const b=$("#board"),sy=window.scrollY,sx=window.scrollX,bl=b.scrollLeft;
+ b.style.minHeight=b.offsetHeight+"px";
+ try{drawInner()}finally{b.style.minHeight="";b.scrollLeft=bl;window.scrollTo(sx,sy)}
+}
+function drawInner(){
+ const b=$("#board");b.innerHTML="";let T=0,O=0;
+ const sb=$("#ser");sb.innerHTML="";
+ const mk=(id,name,cnt)=>{const e=document.createElement("button");e.className="tile"+(sel===id?" on":"");e.innerHTML='<span class="face"></span><span class="lb"></span>';const lb=e.querySelector(".lb");lb.append(name);if(cnt){const sm=document.createElement("small");sm.textContent=cnt;lb.appendChild(sm)}e.onclick=()=>{sel=id;draw();$("#board").scrollLeft=0};sb.appendChild(e)};
+ mk("all","Alle reeksen","");
+ S.forEach(s=>{const o=s.d.filter(x=>own[key(s,x[0])]).length;mk(s.id,s.n,o+"/"+s.d.length)});
+ decorate();
+ S.forEach(s=>{
+  const o=s.d.filter(x=>own[key(s,x[0])]).length;
+  if(sel!=="all"&&sel!==s.id)return;
+  T+=s.d.length;O+=o;
+  const c=document.createElement("div");c.className="col"+(sel!=="all"?" one":"");
+  const lentN=s.d.filter(x=>{const v=own[key(s,x[0])];return v&&v.l}).length;
+  c.innerHTML=`<div class="ch"><b>${s.n}</b><span>${o} van ${s.d.length} in bezit, ${s.d.length-o} ontbreekt${lentN?`, ${lentN} uitgeleend`:""}</span><div class="pb"><i style="width:${100*o/s.d.length}%"></i></div></div>`;
+  s.d.forEach(x=>{
+   const k=key(s,x[0]),has=!!own[k];
+   if((flt==="own"&&!has)||(flt==="miss"&&has)||(flt==="lent"&&!(has&&rec(k).l)))return;
+   const nl=(NL[s.id]||{})[x[0]]||NLX[s.id+"-"+x[0]];
+   const r=document.createElement("div");r.className="it"+(has?" own":"");
+   const ttl=nl||x[1];
+   const q=encodeURIComponent(ttl.replace(/[!?\s]+$/,"").trim());
+   const sub=(nl?E(x[1]):"")+(nl&&x[2]?" · ":"")+(x[2]?E(x[2]):"");
+   const show=has&&(OPEN[k]||flt==="lent");
+   r.innerHTML=`<span class="nr">${E(x[0])}</span><span class="tt">${E(ttl)}${has?`<span class="cv">${show?"▴":"▾"}</span>`:""}${sub?`<small>${sub}</small>`:""}</span><input type="checkbox"${has?" checked":""} aria-label="In bezit">`;
+   const th=document.createElement("a");th.className="th";th.href="https://wasgij.com/nl-nl/search?q="+q;th.target="_blank";th.rel="noopener";th.title="Foto's op wasgij.com";
+   th.innerHTML="<span>🖼</span><small>wasgij</small>";
+   r.prepend(th);
+   const head=`${s.n} ${x[0]}: ${ttl}`;
+   if(has)r.classList.add("tap");
+   r.onclick=e=>{if(!has||e.target.closest("a,button,input"))return;OPEN[k]=!OPEN[k];draw()};
+   if(show){
+    const rc=rec(k),tt=r.querySelector(".tt"),mt=document.createElement("div");mt.className="mt";
+    const chip=(txt,cls,fn)=>{const b=document.createElement("button");b.type="button";b.className="chip "+(cls||"");b.textContent=txt;b.onclick=fn;mt.appendChild(b)};
+    chip(rc.o?"👤 "+rc.o:"👤 Eigenaar kiezen",rc.o?"":"ph",()=>pickOwner(k,head));
+    if(rc.l)chip("📤 Uitgeleend aan "+rc.l+" sinds "+fmtD(rc.ls),"lent",()=>pickReturn(k,head));
+    else chip("📤 Uitlenen","",()=>pickLend(k,head));
+    tt.appendChild(mt);
+    if(rc.h&&rc.h.length){const hh=document.createElement("small");hh.className="hist";hh.textContent="Eerder geleend door: "+histText(rc.h);tt.appendChild(hh)}
+   }
+   r.querySelector("input").onclick=e=>{e.preventDefault();
+    if(has){const rc=rec(k),extra2=rc.o||rc.l||(rc.h&&rc.h.length)?" (eigenaar en uitleengegevens worden ook gewist)":"";ask(head+extra2,true,()=>{delete own[k];save();dbOwn(k,false);draw()})}
+    else pick({q:"Toevoegen aan je collectie?",t:head+". Kies de eigenaar.",opts:owners().map(n=>({l:n,v:n})),custom:true,skip:"Toevoegen zonder eigenaar",
+     onPick:(v,c)=>{if(c)addPerson("ow",v);addOwn(k,v)},onSkip:()=>addOwn(k,"")})};
+   c.appendChild(r);
+  });
+  b.appendChild(c);
+ });
+ $("#tot").textContent=`${O} van ${T} in bezit`;
+}
+document.querySelectorAll("[data-f]").forEach(btn=>btn.onclick=()=>{flt=btn.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===btn));draw()});
+$("#exp").onclick=async()=>{
+ const rows=[["Reeks","Nr","Titel (Nederlands)","Titel (Engels)","Opmerking","In bezit","Eigenaar","Uitgeleend aan","Eerder geleend door"]];
+ S.forEach(s=>s.d.forEach(x=>{const nl=(NL[s.id]||{})[x[0]]||"";const kk=key(s,x[0]),on=!!own[kk],rc=on?rec(kk):{};rows.push([s.n,String(x[0]),nl,x[1],x[2]||"",on?"Ja":"Nee",rc.o||"",rc.l?rc.l+" (sinds "+fmtD(rc.ls)+")":"",rc.h&&rc.h.length?histText(rc.h):""])}));
+ const esc=v=>v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const tsv=rows.map(r=>r.join("\t")).join("\n");
+ const html="<table border=\"1\">"+rows.map((r,i)=>"<tr>"+r.map(c=>(i?"<td>":"<th>")+esc(c)+(i?"</td>":"</th>")).join("")+"</tr>").join("")+"</table>";
+ const m=$("#msg");
+ try{
+  if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([tsv],{type:"text/plain"})})]);
+  else await navigator.clipboard.writeText(tsv);
+  m.textContent="Lijst gekopieerd. Plak hem in Excel of Word.";
+ }catch(e){
+  m.innerHTML="Kopiëren is geblokkeerd. Selecteer de tekst hieronder en kopieer hem zelf:<br>";
+  const t=document.createElement("textarea");t.value=tsv;t.readOnly=true;t.style.cssText="width:100%;height:140px;margin-top:6px;font:12px monospace";t.onfocus=()=>t.select();m.appendChild(t);
+ }
+};
+
+$("#find").onclick=async()=>{
+ const box=$("#found");
+ const say=t=>{box.innerHTML="";const p=document.createElement("p");p.className="sub";p.textContent=t;box.appendChild(p)};
+ let sample=null;try{sample=await claude.use("sample")}catch(e){}
+ if(!sample){say("Zoeken is hier niet beschikbaar. Open de pagina in Claude en probeer het opnieuw.");return}
+ say("Bezig met zoeken naar nieuwe en verwachte puzzels. Dit kan even duren.");
+ const have=S.map(s=>s.id==="sp"?"sp (speciale edities): "+s.d.map(x=>x[1]).join("; "):s.n+" ("+s.id+"): "+s.d.map(x=>x[0]).join(",")).join("\n");
+ const prompt="Je helpt bij een verzamellijst van Wasgij-puzzels (Jumbo). Vandaag is "+new Date().toISOString().slice(0,10)+". Zoek op het web naar Wasgij-puzzels die nieuw zijn verschenen of officieel zijn aangekondigd en NIET in onderstaande lijst staan. Kijk vooral op wasgij.com en de Nederlandse Wasgij/Jumbo-pagina's. Verzin niets: neem alleen puzzels op die echt bestaan of officieel zijn aangekondigd.\n\nAl in de lijst (per reeks de nummers):\n"+have+"\n\nAntwoord alleen met JSON in dit formaat: {\"puzzels\":[{\"series\":\"<id>\",\"nr\":<getal of null>,\"en\":\"Engelse titel\",\"nl\":\"Nederlandse titel of null\",\"opmerking\":\"bijv. 2x1000 stukjes\",\"status\":\"verschenen of verwacht\",\"bron\":\"https://...\"}]}. Reeks-id's: or=Original, de=Destiny, my=Mystery, ch=Christmas, ro=Retro Original, rd=Retro Destiny, rm=Retro Mystery, ju=Junior, pe=Pieces of Evidence, wi=What If, im=Imagine, bt=Back To, mi=Mini Wasgij, sp=speciale editie of adventkalender zonder nummer. Geef een lege lijst als er niets nieuws is.";
+ let r;
+ try{r=await sample.json(prompt,{webSearch:true})}
+ catch(e){say(e&&e.code==="rate_limited"?"Even te vaak gezocht. Probeer het over een paar minuten opnieuw.":e&&e.code==="not_granted"?"Zoeken is niet toegestaan voor deze pagina.":"Zoeken is niet gelukt. Probeer het later opnieuw.");return}
+ const known=new Set();S.forEach(s=>s.d.forEach(x=>known.add(String(x[1]).toLowerCase().replace(/[^a-z0-9]/g,""))));
+ const out=[];
+ (r&&Array.isArray(r.puzzels)?r.puzzels:[]).forEach(p=>{
+  if(!p||typeof p.en!=="string")return;
+  let sid=S.some(s=>s.id===p.series)?p.series:"sp";const nr=Number(p.nr);
+  if(sid!=="sp"&&!(nr>0))sid="sp";
+  const s=S.find(z=>z.id===sid);
+  if(sid!=="sp"&&s.d.some(x=>String(x[0])===String(nr)))return;
+  const k=p.en.toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(known.has(k)||out.some(o=>o.k===k))return;
+  const note=[p.status==="verwacht"&&!/verwacht/i.test(p.opmerking||"")?"verwacht":"",p.opmerking||""].filter(Boolean).join(" · ");
+  out.push({k,series:sid,nr:sid==="sp"?null:nr,en:p.en,nl:typeof p.nl==="string"?p.nl:"",note,bron:typeof p.bron==="string"&&p.bron.startsWith("https://")?p.bron:""});
+ });
+ if(!out.length){say("Niets nieuws gevonden. Je lijst is up-to-date.");return}
+ const add=o=>{
+  const nr=o.series==="sp"?"S"+(1+Math.max(0,...S.find(z=>z.id==="sp").d.map(x=>parseInt(String(x[0]).slice(1))||0))):o.nr;
+  const e={series:o.series,nr,en:o.en,nl:o.nl,note:o.note};
+  if(addItem(e)){extra.push(e);save();dbExtra(e);draw()}
+ };
+ const render=()=>{
+  box.innerHTML="";
+  const p=document.createElement("p");p.className="sub";p.textContent=out.length+(out.length===1?" nieuwe puzzel gevonden":" nieuwe puzzels gevonden");box.appendChild(p);
+  out.forEach(o=>{
+   const s=S.find(z=>z.id===o.series);
+   const row=document.createElement("div");row.className="nf";
+   const tx=document.createElement("div");tx.className="tx";
+   tx.textContent=s.n+(o.nr?" "+o.nr:"")+": "+(o.nl||o.en);
+   const sm=document.createElement("small");sm.textContent=[o.nl?o.en:"",o.note].filter(Boolean).join(" · ");
+   if(o.bron){const a=document.createElement("a");a.href=o.bron;a.target="_blank";a.rel="noopener";a.textContent=" bron";a.style.color="var(--acc)";sm.appendChild(a)}
+   tx.appendChild(sm);
+   const b=document.createElement("button");b.textContent="Toevoegen";
+   b.onclick=()=>{add(o);out.splice(out.indexOf(o),1);out.length?render():say("Alles toegevoegd.")};
+   row.append(tx,b);box.appendChild(row);
+  });
+  if(out.length>1){const fa=document.createElement("button");fa.className="fa";fa.textContent="Alles toevoegen";fa.onclick=()=>{out.splice(0).forEach(add);say("Alles toegevoegd.")};box.appendChild(fa)}
+ };
+ render();
+};
+let DB=null,UID=null,migrated=false;
+const setSv=(t,bad)=>{const e=$("#sv");e.textContent=t;e.style.color=bad?"#c0392b":"var(--mut)"};
+const SB_URL="https://bfbgdszjzjhcsloljcqi.supabase.co",SB_KEY="sb_publishable_wo9aFq8dV_SEkqBKlu-HrQ_WEt6fOtc",SB_TABLE="wasgij";
+let SBMODE=false,inflight=0,lastEdit=0,lastSig="";
+async function sbf(path,opt){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(SB_URL+"/rest/v1/"+SB_TABLE+path,Object.assign({signal:c.signal,cache:"no-store"},opt,{headers:Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},opt&&opt.headers)}));
+  if(!r.ok){const m=await r.text().catch(()=>"");const e=new Error("HTTP "+r.status+" "+m.slice(0,200));e.status=r.status;throw e}
+  return r}finally{clearTimeout(t)}}
+const sbCol={
+ doc:id=>({
+  set:async d=>{inflight++;lastEdit=Date.now();try{await sbf("?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,data:d,updated_at:new Date().toISOString()})})}finally{inflight--;lastEdit=Date.now()}},
+  delete:async()=>{inflight++;lastEdit=Date.now();try{await sbf("?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}})}finally{inflight--;lastEdit=Date.now()}}
+ }),
+ onSnapshot:(cb,err)=>{
+  let first=true;
+  const pull=async()=>{
+   if(inflight>0||Date.now()-lastEdit<2500)return;
+   try{const rows=await(await sbf("?select=id,data&order=id")).json();
+    const sig=JSON.stringify(rows);if(!first&&sig===lastSig)return;
+    if(inflight>0||Date.now()-lastEdit<2500)return;
+    first=false;lastSig=sig;
+    cb({docs:rows.map(r=>({id:r.id,data:()=>r.data})),empty:!rows.length,metadata:{fromCache:false,hasPendingWrites:false}})
+   }catch(e){err&&err(e)}};
+  pull();setInterval(pull,8000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+  window.addEventListener("focus",pull)}
+};
+const dcol=()=>SBMODE?sbCol:DB.collection("data/users/"+UID);
+let lastSave=0,stampP=Promise.resolve();
+const fmtT=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" om "+p(d.getHours())+":"+p(d.getMinutes())+" uur"};
+let SBW="";
+function showSaved(){if(!SBMODE&&SBW){setSv(SBW,1);return}const w=SBMODE?"de gedeelde database":"je account";setSv(lastSave?"Opgeslagen in "+w+" op "+fmtT(lastSave)+".":"Opgeslagen in "+w+".")}
+function wrote(){lastSave=Date.now();showSaved();stampP=stampP.then(()=>dcol().doc("meta").set({t:lastSave})).catch(()=>{})}
+async function dbPeople(){if(!DB||!UID)return;try{await dcol().doc("people").set({ow:people.ow,bo:people.bo});wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
+async function dbOwn(k,on){if(!DB||!UID)return;try{const r=dcol().doc("o:"+k);if(on)await r.set(Object.assign({k},rec(k)));else await r.delete();wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
+async function dbExtra(e){if(!DB||!UID)return;try{await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});wrote()}catch(err){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
+const GONE=["Test","Puck"];
+function purge(){
+ const g=n=>GONE.some(x=>x.toLowerCase()===String(n).trim().toLowerCase());
+ let pc=false;
+ ["ow","bo"].forEach(l=>{const n=people[l].filter(x=>!g(x));if(n.length!==people[l].length){people[l]=n;pc=true}});
+ Object.keys(own).forEach(k=>{const r=own[k];if(!r||typeof r!=="object")return;let c=false;
+  if(g(r.o)){r.o="";c=true}
+  if(g(r.l)){r.l="";r.ls=0;c=true}
+  if(Array.isArray(r.h)){const n=r.h.filter(y=>!g(y.n));if(n.length!==r.h.length){r.h=n;c=true}}
+  if(c)dbOwn(k,true)});
+ if(pc)dbPeople()}
+async function dbInit(){
+ setSv("Opslag in je account wordt geladen…");
+ let sbErr="";
+ try{await sbf("?select=id&limit=1");SBMODE=true;DB=sbCol;UID="shared"}catch(e){SBMODE=false;sbErr=e&&e.status===404?"De tabel \""+SB_TABLE+"\" bestaat nog niet in Supabase (voer de SQL uit).":e&&e.status===401||e&&e.status===403?"Geen toegang tot Supabase (controleer de rechten/policies).":"Supabase is niet bereikbaar."}
+ if(!SBMODE){
+  try{if(typeof claude==="undefined")throw 0;const user=await claude.use("user"),db=await claude.use("db");UID=user?await user.id():null;DB=db}catch(e){DB=null}
+  if(DB&&UID)sbErr+=" Tijdelijk opgeslagen in je eigen Claude-account; dit wordt niet gedeeld.";
+ }
+ if(!DB||!UID){setSv(sbErr+" Je vinkjes blijven alleen in deze browser en kunnen verdwijnen.",1);return}
+ if(sbErr){SBW=sbErr;setSv(sbErr,1)}
+ if(0){setSv("Opslaan in je account is niet beschikbaar. Je vinkjes blijven alleen in deze browser en kunnen verdwijnen.",1);return}
+ const timer=setTimeout(()=>setSv("Je account is nog niet bereikbaar. Wijzigingen worden misschien niet opgeslagen.",1),10000);
+ try{dcol().onSnapshot(async snap=>{
+  clearTimeout(timer);
+  if(!snap.metadata.fromCache&&!migrated){
+   migrated=true;
+   if(snap.empty&&(Object.keys(own).length||extra.length||people.ow.length||people.bo.length)){
+    try{const cp=JSON.parse(JSON.stringify(own));for(const k of Object.keys(cp))await dcol().doc("o:"+k).set(Object.assign({k},typeof cp[k]==="object"?cp[k]:{o:"",l:"",ls:0,h:[]}));if(people.ow.length||people.bo.length)await dcol().doc("people").set({ow:people.ow,bo:people.bo});
+        for(const e of extra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""})}catch(e){}
+    wrote();return;
+   }
+  }
+  const o={},xs=[];let pp=null;
+  snap.docs.forEach(d=>{const x=d.data()||{};if(d.id==="meta"){if(typeof x.t==="number"&&x.t>lastSave)lastSave=x.t}else if(d.id==="people"){pp={ow:Array.isArray(x.ow)?x.ow.filter(n=>typeof n==="string"):[],bo:Array.isArray(x.bo)?x.bo.filter(n=>typeof n==="string"):[]}}else if(d.id.startsWith("o:")&&typeof x.k==="string")o[x.k]={o:typeof x.o==="string"?x.o:"",l:typeof x.l==="string"?x.l:"",ls:typeof x.ls==="number"?x.ls:0,h:Array.isArray(x.h)?x.h.filter(y=>y&&typeof y.n==="string").map(y=>({n:y.n,f:y.f||0,t:y.t||0})):[]};else if(d.id.startsWith("x:")&&typeof x.series==="string"&&typeof x.en==="string")xs.push({series:x.series,nr:x.nr,en:x.en,nl:x.nl||"",note:x.note||""})});
+  if(snap.metadata.fromCache&&snap.empty)return;
+  own=o;if(pp)people=pp;purge();xs.forEach(e=>{if(addItem(e))extra.push(e)});
+  try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}
+  if(!snap.metadata.hasPendingWrites)showSaved();
+  draw();
+ },()=>setSv("Opslag in je account is niet bereikbaar.",1))}catch(e){setSv("Opslag in je account is niet bereikbaar.",1)}
+}
+function start(d){
+ if(d&&d.own)own=d.own;else try{own=JSON.parse(localStorage.getItem("wasgij-own")||"{}")}catch(e){own={}}
+ if(d&&Array.isArray(d.extra))extra=d.extra;else try{extra=JSON.parse(localStorage.getItem("wasgij-extra")||"[]")}catch(e){extra=[]}
+ try{const pp=d&&d.people?d.people:JSON.parse(localStorage.getItem("wasgij-people")||"null");if(pp&&Array.isArray(pp.ow)&&Array.isArray(pp.bo))people=pp}catch(e){}
+ extra.forEach(addItem);
+ purge();
+ draw();
+ dbInit();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
