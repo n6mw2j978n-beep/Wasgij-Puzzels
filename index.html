@@ -36,6 +36,11 @@ h1{margin:0 0 4px;font-size:22px}
 <div id="found"></div>
 <p class="sub" id="sv" style="margin:6px 0 0"></p>
 <button id="lgb" type="button" style="display:none"></button>
+<details id="bkd" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">Reservekopie</summary>
+<div class="bar" style="margin-top:8px"><button id="bkm" type="button">💾 Reservekopie maken</button><button id="bkr" type="button">♻ Terugzetten uit bestand</button><input id="bkf" type="file" accept=".json,application/json" style="display:none"></div>
+<textarea id="bkt" rows="4" placeholder="Of plak hier de reservekopie-tekst" style="width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:12px monospace;box-sizing:border-box"></textarea>
+<div class="bar" style="margin-top:6px"><button id="bkp" type="button">♻ Terugzetten uit tekst</button></div>
+<p class="sub" id="bkmsg" style="margin:6px 0 0"></p></details>
 <p class="sub" id="msg" style="margin:6px 0 0"></p>
 </header>
 <style>
@@ -449,6 +454,39 @@ function start(d){
  draw();
  dbInit();
 }
+const bkMsg=(t,bad)=>{const e=$("#bkmsg");e.textContent=t;e.style.color=bad?"#c0392b":"var(--mut)"};
+function bkData(){return {app:"wasgij",v:1,gemaakt:new Date().toISOString(),own,people,extra}}
+$("#bkm").onclick=async()=>{
+ const txt=JSON.stringify(bkData(),null,1),inClaude=typeof claude!=="undefined"&&!SBMODE;
+ $("#bkt").value=txt;
+ if(!inClaude){
+  try{const bl=new Blob([txt],{type:"application/json"}),a=document.createElement("a"),d=new Date(),p=n=>String(n).padStart(2,"0");
+   a.href=URL.createObjectURL(bl);a.download="wasgij-reservekopie-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   bkMsg("Reservekopie gedownload. Bewaar het bestand op een veilige plek.");return}catch(e){}
+ }
+ try{await navigator.clipboard.writeText(txt);bkMsg("Reservekopie gekopieerd. Plak de tekst in een notitie of bestand om te bewaren.")}
+ catch(e){$("#bkt").select();bkMsg("Kopieer de tekst hierboven en bewaar die (bijvoorbeeld in een notitie).")}
+};
+function bkApply(txt){
+ let d;try{d=JSON.parse(txt)}catch(e){bkMsg("Dit is geen geldige reservekopie.",1);return}
+ if(!d||d.app!=="wasgij"||typeof d.own!=="object"||!d.own){bkMsg("Dit is geen reservekopie van deze pagina.",1);return}
+ if(needLogin())return;
+ const n=Object.keys(d.own).length;
+ ask("De huidige lijst wordt vervangen door de reservekopie ("+n+" puzzels in bezit, gemaakt op "+(d.gemaakt?fmtD(Date.parse(d.gemaakt)):"onbekende datum")+").",true,async()=>{
+  const old=Object.keys(own);
+  own={};Object.keys(d.own).forEach(k=>{const v=d.own[k];own[k]=v&&typeof v==="object"?{o:typeof v.o==="string"?v.o:"",l:typeof v.l==="string"?v.l:"",ls:+v.ls||0,h:Array.isArray(v.h)?v.h.filter(y=>y&&typeof y.n==="string").map(y=>({n:y.n,f:y.f||0,t:y.t||0})):[]}:{o:"",l:"",ls:0,h:[]}});
+  if(d.people&&Array.isArray(d.people.ow)&&Array.isArray(d.people.bo))people={ow:d.people.ow.filter(x=>typeof x==="string"),bo:d.people.bo.filter(x=>typeof x==="string")};
+  if(Array.isArray(d.extra))d.extra.forEach(e=>{if(e&&typeof e.series==="string"&&typeof e.en==="string"&&addItem(e))extra.push(e)});
+  save();inflight=0;lastSig="";
+  try{for(const k of old)if(!own[k])await dcol().doc("o:"+k).delete();
+   for(const k of Object.keys(own))await dcol().doc("o:"+k).set(Object.assign({k},own[k]));
+   await dcol().doc("people").set({ow:people.ow,bo:people.bo});
+   for(const e of extra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});
+   wrote();bkMsg("Reservekopie teruggezet.")}catch(e){bkMsg("Terugzetten in de opslag is mislukt. Probeer het opnieuw.",1)}
+  draw()},"Reservekopie terugzetten?")}
+$("#bkr").onclick=()=>$("#bkf").click();
+$("#bkf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bkApply(String(r.result));r.readAsText(f);e.target.value=""};
+$("#bkp").onclick=()=>{const t=$("#bkt").value.trim();if(!t){bkMsg("Plak eerst de tekst van de reservekopie.",1);return}bkApply(t)};
 $("#lgb").onclick=()=>{if(AUTH){saveAuth(null);showSaved();draw()}else needLogin()};
 $("#lgn").onclick=()=>$("#lg").classList.remove("on");
 $("#lgf").onsubmit=async e=>{e.preventDefault();const y=$("#lgy");y.disabled=true;$("#lgr").textContent="";
