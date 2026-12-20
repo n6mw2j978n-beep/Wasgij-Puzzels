@@ -35,7 +35,7 @@ h1{margin:0 0 4px;font-size:22px}
 <div id="findwrap" style="display:none"><button id="find" type="button" aria-label="Zoek nieuwe puzzels">Zoek nieuwe puzzels</button></div>
 <div id="found"></div>
 <p class="sub" id="sv" style="margin:6px 0 0"></p>
-<button id="lgb" type="button" style="display:none"></button>
+<button id="stb" type="button">📊 Statistieken per persoon</button><button id="lgb" type="button" style="display:none"></button>
 <details id="bkd" style="margin-top:10px;display:none"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">Reservekopie</summary>
 <div class="bar" style="margin-top:8px"><button id="bkm" type="button">💾 Reservekopie maken</button><button id="bkr" type="button">♻ Terugzetten uit bestand</button><input id="bkf" type="file" accept=".json,application/json" style="display:none"></div>
 <textarea id="bkt" rows="4" placeholder="Of plak hier de reservekopie-tekst" style="width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:12px monospace;box-sizing:border-box"></textarea>
@@ -86,6 +86,25 @@ h1{margin:0 0 4px;font-size:22px}
 #lg input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px;font:inherit;font-size:16px}
 #lg .bt{display:flex;gap:8px}#lg button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}#lg button.y{background:var(--acc);border-color:var(--acc);color:#fff}
 #lg .er{color:#c0392b;font-size:14px;min-height:18px}
+#stb{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;margin-top:8px;margin-right:6px}
+#st{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:8;overflow:auto;display:none}
+#st.on{display:block}
+#st .in{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+#st .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+#st h2{margin:0;font-size:18px}
+#st .top button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+#stp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#stp button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+#stp button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#stp button small{opacity:.75;margin-left:4px}
+#stc details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+#stc summary{cursor:pointer;padding:11px 12px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+#stc summary i{font-style:normal;color:var(--mut);font-weight:500}
+#stc ul{list-style:none;margin:0;padding:0}
+#stc li{padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+#stc li small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#stc .g{padding:8px 12px 2px;border-top:1px solid var(--line);font-weight:600;font-size:13px;color:var(--mut)}
+#stc .em{padding:10px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 #lgb{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;margin-top:8px}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #dlg.on{display:flex}
@@ -117,6 +136,7 @@ h1{margin:0 0 4px;font-size:22px}
 </style>
 <div id="board"></div>
 <div id="pk"><div class="pkc"><p id="pkq"></p><span id="pkt"></span><div id="pko"></div><div id="pkc2"><input id="pki" placeholder="Eigen naam toevoegen" maxlength="40" autocomplete="off"><button id="pka" type="button">Toevoegen</button></div><div class="pkb"><button id="pks" type="button"></button><button id="pkn" type="button">Annuleren</button></div></div></div>
+<div id="st"><div class="in"><div class="top"><h2>Statistieken per persoon</h2><button id="stx" type="button">Sluiten</button></div><div id="stp"></div><div id="stc"></div></div></div>
 <div id="lg"><form id="lgf"><p>Inloggen om te wijzigen</p><span>Alleen met inloggen worden wijzigingen opgeslagen.</span><input id="lge" type="email" placeholder="E-mailadres" autocomplete="username" required><input id="lgp" type="password" placeholder="Wachtwoord" autocomplete="current-password" required><div class="er" id="lgr"></div><div class="bt"><button type="button" id="lgn">Annuleren</button><button type="submit" class="y" id="lgy">Inloggen</button></div></form></div>
 <div id="dlg"><div><p id="dq"></p><span id="dt"></span><div class="bt"><button id="dn">Annuleren</button><button id="dy" class="y">Ja</button></div></div></div>
 <script>
@@ -285,6 +305,7 @@ function drawInner(){
   b.appendChild(c);
  });
  $("#tot").textContent=`${O} van ${T} in bezit`;
+ if($("#st").classList.contains("on"))renderStats();
 }
 document.querySelectorAll("[data-f]").forEach(btn=>btn.onclick=()=>{flt=btn.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===btn));draw()});
 $("#exp").onclick=async()=>{
@@ -462,6 +483,48 @@ function start(d){
  draw();
  dbInit();
 }
+let stP="";
+function statData(){
+ const items=[];
+ S.forEach(s=>s.d.forEach(x=>{const k=key(s,x[0]),v=own[k];if(!v)return;const r=typeof v==="object"?v:{};
+  const nl=(NL[s.id]||{})[x[0]]||NLX[s.id+"-"+x[0]];
+  items.push({k,lab:s.n+" "+(typeof x[0]==="number"?x[0]:String(x[0]).replace(/^S/,"S"))+" · "+(nl||x[1]),o:r.o||"",l:r.l||"",ls:r.ls||0,h:Array.isArray(r.h)?r.h:[]})}));
+ const names=new Set([...owners(),...borrowers()]);
+ items.forEach(i=>{if(i.o)names.add(i.o);if(i.l)names.add(i.l);i.h.forEach(y=>names.add(y.n))});
+ return {items,names:[...names]}}
+function renderStats(){
+ const {items,names}=statData();
+ if(!stP||!names.includes(stP))stP=names[0]||"";
+ const nm=s=>s.trim().toLowerCase(),me=nm(stP);
+ const mine=i=>nm(i.o)===me,holds=i=>i.l&&nm(i.l)===me;
+ const P=$("#stp");P.innerHTML="";
+ names.forEach(n=>{const c=items.filter(i=>nm(i.o)===nm(n)).length,b=document.createElement("button");b.type="button";if(n===stP)b.className="on";b.append(n);const sm=document.createElement("small");sm.textContent=c;b.appendChild(sm);b.onclick=()=>{stP=n;renderStats()};P.appendChild(b)});
+ const C=$("#stc");C.innerHTML="";
+ if(!stP){C.innerHTML='<p class="sub">Er zijn nog geen puzzels in bezit of uitgeleend.</p>';return}
+ const sec=(title,list,open,fmt,group)=>{
+  const d=document.createElement("details");if(open&&list.length)d.open=true;
+  const s=document.createElement("summary");s.append(title);const c=document.createElement("i");c.textContent=list.length;s.appendChild(c);d.appendChild(s);
+  const ul=document.createElement("ul");
+  if(!list.length){const e=document.createElement("div");e.className="em";e.textContent="Geen.";d.appendChild(e)}
+  else{let last=null;list.forEach(i=>{if(group){const g=group(i);if(g!==last){last=g;const gd=document.createElement("div");gd.className="g";gd.textContent=g+" ("+list.filter(z=>group(z)===g).length+")";ul.appendChild(gd)}}
+   const li=document.createElement("li");li.append(i.lab);const sm=fmt(i);if(sm){const m=document.createElement("small");m.textContent=sm;li.appendChild(m)}ul.appendChild(li)});d.appendChild(ul)}
+  C.appendChild(d)};
+ const date=t=>t?" sinds "+fmtD(t):"";
+ const myOwn=items.filter(mine);
+ const nowLent=myOwn.filter(i=>i.l);
+ const nowHold=items.filter(holds);
+ const everMine=items.filter(i=>!mine(i)&&i.h.some(y=>nm(y.n)===me));
+ const prevOut=myOwn.filter(i=>i.h.length);
+ const never=items.filter(i=>i.o&&!mine(i)&&!holds(i)&&!i.h.some(y=>nm(y.n)===me));
+ sec("Momenteel in bruikleen",nowHold,true,i=>"Eigenaar: "+(i.o||"onbekend")+date(i.ls));
+ sec("Momenteel uitgeleend aan anderen",nowLent,true,i=>"Uitgeleend aan "+i.l+date(i.ls));
+ sec("In eigendom",myOwn,false,i=>i.l?"Uitgeleend aan "+i.l+date(i.ls):"Thuis");
+ sec("Eerder geleend (en teruggegeven)",everMine,false,i=>{const n=i.h.filter(y=>nm(y.n)===me).length;return "Eigenaar: "+(i.o||"onbekend")+(n>1?" · "+n+"x geleend":"")});
+ sec("Eerder uitgeleend aan anderen",prevOut,false,i=>"Geleend door: "+histText(i.h));
+ sec("Nog nooit geleend van anderen",never,false,i=>"",i=>"Van "+i.o);
+}
+$("#stb").onclick=()=>{$("#st").classList.add("on");renderStats()};
+$("#stx").onclick=()=>$("#st").classList.remove("on");
 const bkMsg=(t,bad)=>{const e=$("#bkmsg");e.textContent=t;e.style.color=bad?"#c0392b":"var(--mut)"};
 function bkData(){return {app:"wasgij",v:1,gemaakt:new Date().toISOString(),own,people,extra}}
 $("#bkm").onclick=async()=>{
