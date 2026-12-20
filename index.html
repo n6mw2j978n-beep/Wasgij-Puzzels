@@ -215,7 +215,11 @@ function pick(o){
 function pickOwner(k,head){const r=rec(k);pick({q:"Wie is de eigenaar?",t:head,opts:owners().map(n=>({l:n,v:n,on:r.o===n})),custom:true,skip:r.o?"Eigenaar wissen":null,
  onPick:(v,c)=>{if(c)addPerson("ow",v);mutate(k,x=>{x.o=v})},onSkip:()=>mutate(k,x=>{x.o=""})})}
 function pickLend(k,head){pick({q:"Aan wie leen je deze puzzel uit?",t:head,opts:borrowers().map(n=>({l:n,v:n})),custom:true,
- onPick:(v,c)=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.ls=Date.now()})}})}
+ onPick:(v,c)=>{
+  const go=()=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.ls=Date.now()})};
+  const n=(rec(k).h||[]).filter(y=>String(y.n).trim().toLowerCase()===v.trim().toLowerCase()).length;
+  if(n)ask(head+" Uitlenen aan "+v+".",true,go,"Let op: "+v+" heeft deze puzzel al eerder geleend"+(n>1?" ("+n+"x)":"")+". Toch uitlenen aan deze persoon?");
+  else go()}})}
 function pickReturn(k,head){const r=rec(k);pick({q:"Uitgeleend aan "+r.l,t:head,opts:[{l:"Retour ontvangen",v:"ret"},{l:"Uitlening annuleren (was niet uitgeleend)",v:"cancel"}],custom:false,
  onPick:v=>mutate(k,x=>{if(v==="ret")x.h=(x.h||[]).concat([{n:x.l,f:x.ls||0,t:Date.now()}]);x.l="";x.ls=0})})}
 function ask(t,has,ok,q){
