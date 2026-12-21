@@ -68,6 +68,7 @@ h1{margin:0 0 4px;font-size:22px}
 #pkq{margin:0 0 4px;font-weight:700}#pkt{display:block;margin-bottom:12px;color:var(--mut);font-size:14px}
 #pko{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #pk button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer}
+#pk button.y{background:var(--acc);border-color:var(--acc);color:#fff}
 #pko button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 #pkc2{display:flex;gap:8px;margin-bottom:12px}
 #pki{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:14px}
@@ -135,7 +136,7 @@ h1{margin:0 0 4px;font-size:22px}
 .fa{display:block;margin:8px auto 0;background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 </style>
 <div id="board"></div>
-<div id="pk"><div class="pkc"><p id="pkq"></p><span id="pkt"></span><div id="pko"></div><div id="pkc2"><input id="pki" placeholder="Eigen naam toevoegen" maxlength="40" autocomplete="off"><button id="pka" type="button">Toevoegen</button></div><div class="pkb"><button id="pks" type="button"></button><button id="pkn" type="button">Annuleren</button></div></div></div>
+<div id="pk"><div class="pkc"><p id="pkq"></p><span id="pkt"></span><div id="pko"></div><div id="pkc2"><input id="pki" placeholder="Eigen naam toevoegen" maxlength="40" autocomplete="off"><button id="pka" type="button">Toevoegen</button></div><div class="pkb"><button id="pky" type="button" class="y" style="display:none"></button><button id="pks" type="button"></button><button id="pkn" type="button">Annuleren</button></div></div></div>
 <div id="st"><div class="in"><div class="top"><h2>Statistieken per persoon</h2><button id="stx" type="button">Sluiten</button></div><div id="stp"></div><div id="stc"></div></div></div>
 <div id="lg"><form id="lgf"><p>Inloggen om te wijzigen</p><span>Alleen met inloggen worden wijzigingen opgeslagen.</span><input id="lge" type="email" placeholder="E-mailadres" autocomplete="username" required><input id="lgp" type="password" placeholder="Wachtwoord" autocomplete="current-password" required><div class="er" id="lgr"></div><div class="bt"><button type="button" id="lgn">Annuleren</button><button type="submit" class="y" id="lgy">Inloggen</button></div></form></div>
 <div id="dlg"><div><p id="dq"></p><span id="dt"></span><div class="bt"><button id="dn">Annuleren</button><button id="dy" class="y">Ja</button></div></div></div>
@@ -216,32 +217,52 @@ let people={ow:[],bo:[]};const OPEN={};
 const uniq=a=>[...new Set(a)];
 const owners=()=>uniq([...OWN_BASE,...people.ow]);
 const borrowers=()=>uniq([...BOR_BASE,...people.ow,...people.bo]);
-function rec(k){if(own[k]===1)own[k]={};return own[k]||{}}
+const strs=a=>Array.isArray(a)?a.filter(n=>typeof n==="string"&&n.trim()).map(n=>n.trim()):(typeof a==="string"&&a.trim()?[a.trim()]:[]);
+function cleanRec(v){v=v&&typeof v==="object"?v:{};return{o:uniq(strs(v.o)),l:typeof v.l==="string"?v.l:"",lo:typeof v.lo==="string"?v.lo:"",ls:+v.ls||0,h:Array.isArray(v.h)?v.h.filter(y=>y&&typeof y.n==="string").map(y=>({n:y.n,f:y.f||0,t:y.t||0,v:typeof y.v==="string"?y.v:""})):[]}}
+const OW=r=>strs(r&&r.o);
+const lender=r=>{const o=OW(r);return r.lo||(o.length===1?o[0]:"")};
+function normAll(){Object.keys(own).forEach(k=>{if(own[k]!==1)own[k]=cleanRec(own[k])})}
+function rec(k){if(own[k]===1)own[k]=cleanRec({});return own[k]||cleanRec({})}
 function fmtD(t){if(!t)return"onbekende datum";const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()}
 function histText(hs){const m=new Map();hs.forEach(x=>m.set(x.n,(m.get(x.n)||0)+1));return [...m].map(([n,c])=>c>1?n+" ("+c+"x)":n).join(", ")}
 function addPerson(list,v){if(owners().includes(v)||(list==="bo"&&borrowers().includes(v)))return;people[list].push(v);save();dbPeople()}
-function addOwn(k,o){own[k]={o,l:"",ls:0,h:[]};save();dbOwn(k,true);draw()}
+function addOwn(k,o){own[k]=cleanRec({o:Array.isArray(o)?o:(o?[o]:[])});save();dbOwn(k,true);draw()}
 function mutate(k,fn){const r=rec(k);if(typeof own[k]!=="object")own[k]=r;fn(r);save();dbOwn(k,true);draw()}
 function closePk(){$("#pk").classList.remove("on")}
 function pick(o){
  $("#pkq").textContent=o.q;$("#pkt").textContent=o.t||"";
  const box=$("#pko");box.innerHTML="";
- o.opts.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x.l;if(x.on)b.className="on";b.onclick=()=>{closePk();o.onPick(x.v,false)};box.appendChild(b)});
+ const sel=new Set(o.sel||[]),fresh=new Set(),mk=x=>{const b=document.createElement("button");b.type="button";b.textContent=x.l;
+  if(o.multi){if(sel.has(x.v))b.className="on";b.onclick=()=>{if(sel.has(x.v))sel.delete(x.v);else sel.add(x.v);b.classList.toggle("on",sel.has(x.v))}}
+  else{if(x.on)b.className="on";b.onclick=()=>{closePk();o.onPick(x.v,false)}}
+  box.appendChild(b);return b};
+ o.opts.forEach(mk);
+ const y=$("#pky");y.style.display=o.multi?"":"none";y.textContent=o.ok||"Opslaan";y.onclick=()=>{closePk();o.onMulti([...sel],[...fresh].filter(n=>sel.has(n)))};
  $("#pkc2").style.display=o.custom?"flex":"none";$("#pki").value="";
  const s=$("#pks");s.style.display=o.skip?"":"none";s.textContent=o.skip||"";s.onclick=()=>{closePk();o.onSkip&&o.onSkip()};
- const add=()=>{const v=$("#pki").value.trim().slice(0,40);if(!v)return;closePk();o.onPick(v,true)};
+ const add=()=>{const v=$("#pki").value.trim().slice(0,40);if(!v)return;
+  if(o.multi){const ex=o.opts.find(z=>z.v.toLowerCase()===v.toLowerCase())||[...fresh].map(n=>({v:n})).find(z=>z.v.toLowerCase()===v.toLowerCase());
+   if(ex){sel.add(ex.v);[...box.children].forEach(b=>{if(b.textContent===ex.v)b.classList.add("on")})}
+   else{fresh.add(v);sel.add(v);mk({l:v,v}).classList.add("on")}
+   $("#pki").value="";return}
+  closePk();o.onPick(v,true)};
  $("#pka").onclick=add;$("#pki").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
  $("#pkn").onclick=closePk;$("#pk").classList.add("on")}
-function pickOwner(k,head){const r=rec(k);pick({q:"Wie is de eigenaar?",t:head,opts:owners().map(n=>({l:n,v:n,on:r.o===n})),custom:true,skip:r.o?"Eigenaar wissen":null,
- onPick:(v,c)=>{if(c)addPerson("ow",v);mutate(k,x=>{x.o=v})},onSkip:()=>mutate(k,x=>{x.o=""})})}
-function pickLend(k,head){pick({q:"Aan wie leen je deze puzzel uit?",t:head,opts:borrowers().map(n=>({l:n,v:n})),custom:true,
+function pickOwner(k,head){const r=rec(k),cur=OW(r);
+ pick({q:"Wie zijn de eigenaren?",t:head+". Je kunt meerdere eigenaren kiezen.",multi:true,sel:cur,opts:uniq([...owners(),...cur]).map(n=>({l:n,v:n})),custom:true,ok:"Opslaan",skip:cur.length?"Alle eigenaren wissen":null,
+ onMulti:(arr,fresh)=>{fresh.forEach(n=>addPerson("ow",n));mutate(k,x=>{x.o=arr})},onSkip:()=>mutate(k,x=>{x.o=[]})})}
+function pickLend(k,head){
+ const r=rec(k),ow=OW(r);
+ const borrower=lo=>pick({q:"Aan wie leen je deze puzzel uit?",t:head+(lo&&ow.length>1?". Van eigenaar: "+lo:""),opts:borrowers().map(n=>({l:n,v:n})),custom:true,
  onPick:(v,c)=>{
-  const go=()=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.ls=Date.now()})};
-  const n=(rec(k).h||[]).filter(y=>String(y.n).trim().toLowerCase()===v.trim().toLowerCase()).length;
-  if(n)ask(head+" Uitlenen aan "+v+".",true,go,"Let op: "+v+" heeft deze puzzel al eerder geleend"+(n>1?" ("+n+"x)":"")+". Toch uitlenen aan deze persoon?");
-  else go()}})}
+  const go=()=>{if(c)addPerson("bo",v);mutate(k,x=>{x.l=v;x.lo=lo;x.ls=Date.now()})};
+  const n=(rec(k).h||[]).filter(y=>String(y.n).trim().toLowerCase()===v.trim().toLowerCase()&&(!lo||!y.v||y.v===lo)).length;
+  if(n)ask(head+" Uitlenen aan "+v+".",true,go,"Let op: "+v+" heeft deze puzzel al eerder geleend"+(lo&&ow.length>1?" van "+lo:"")+(n>1?" ("+n+"x)":"")+". Toch uitlenen aan deze persoon?");
+  else go()}});
+ if(ow.length>1)pick({q:"Van welke eigenaar leen je de puzzel uit?",t:head,opts:ow.map(n=>({l:n,v:n})),custom:false,onPick:v=>borrower(v)});
+ else borrower(ow[0]||"")}
 function pickReturn(k,head){const r=rec(k);pick({q:"Uitgeleend aan "+r.l,t:head,opts:[{l:"Retour ontvangen",v:"ret"},{l:"Uitlening annuleren (was niet uitgeleend)",v:"cancel"}],custom:false,
- onPick:v=>mutate(k,x=>{if(v==="ret")x.h=(x.h||[]).concat([{n:x.l,f:x.ls||0,t:Date.now()}]);x.l="";x.ls=0})})}
+ onPick:v=>mutate(k,x=>{if(v==="ret")x.h=(x.h||[]).concat([{n:x.l,f:x.ls||0,t:Date.now(),v:lender(x)}]);x.l="";x.lo="";x.ls=0})})}
 function ask(t,has,ok,q){
  $("#dq").textContent=q||(has?"Verwijderen uit je collectie?":"Toevoegen aan je collectie?");
  $("#dt").textContent=t;$("#dlg").classList.add("on");
@@ -290,16 +311,16 @@ function drawInner(){
    if(show){
     const rc=rec(k),tt=r.querySelector(".tt"),mt=document.createElement("div");mt.className="mt";
     const chip=(txt,cls,fn)=>{const b=document.createElement("button");b.type="button";b.className="chip "+(cls||"");b.textContent=txt;b.onclick=fn;mt.appendChild(b)};
-    chip(rc.o?"👤 "+rc.o:"👤 Eigenaar kiezen",rc.o?"":"ph",()=>pickOwner(k,head));
-    if(rc.l)chip("📤 Uitgeleend aan "+rc.l+" sinds "+fmtD(rc.ls),"lent",()=>pickReturn(k,head));
+    const ow=OW(rc);chip(ow.length?"👤 "+ow.join(", "):"👤 Eigenaar kiezen",ow.length?"":"ph",()=>pickOwner(k,head));
+    if(rc.l)chip("📤 Uitgeleend aan "+rc.l+(rc.lo&&ow.length>1?" (van "+rc.lo+")":"")+" sinds "+fmtD(rc.ls),"lent",()=>pickReturn(k,head));
     else chip("📤 Uitlenen","",()=>pickLend(k,head));
     tt.appendChild(mt);
     if(rc.h&&rc.h.length){const hh=document.createElement("small");hh.className="hist";hh.textContent="Eerder geleend door: "+histText(rc.h);tt.appendChild(hh)}
    }
    r.querySelector("input").onclick=e=>{e.preventDefault();
-    if(has){const rc=rec(k),extra2=rc.o||rc.l||(rc.h&&rc.h.length)?" (eigenaar en uitleengegevens worden ook gewist)":"";ask(head+extra2,true,()=>{delete own[k];save();dbOwn(k,false);draw()})}
-    else pick({q:"Toevoegen aan je collectie?",t:head+". Kies de eigenaar.",opts:owners().map(n=>({l:n,v:n})),custom:true,skip:"Toevoegen zonder eigenaar",
-     onPick:(v,c)=>{if(c)addPerson("ow",v);addOwn(k,v)},onSkip:()=>addOwn(k,"")})};
+    if(has){const rc=rec(k),extra2=OW(rc).length||rc.l||(rc.h&&rc.h.length)?" (eigenaar en uitleengegevens worden ook gewist)":"";ask(head+extra2,true,()=>{delete own[k];save();dbOwn(k,false);draw()})}
+    else pick({q:"Toevoegen aan je collectie?",t:head+". Kies de eigenaar(s); meerdere is mogelijk.",multi:true,sel:[],opts:owners().map(n=>({l:n,v:n})),custom:true,ok:"Toevoegen",skip:"Toevoegen zonder eigenaar",
+     onMulti:(arr,fresh)=>{fresh.forEach(n=>addPerson("ow",n));addOwn(k,arr)},onSkip:()=>addOwn(k,[])})};
    c.appendChild(r);
   });
   b.appendChild(c);
@@ -310,7 +331,7 @@ function drawInner(){
 document.querySelectorAll("[data-f]").forEach(btn=>btn.onclick=()=>{flt=btn.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===btn));draw()});
 $("#exp").onclick=async()=>{
  const rows=[["Reeks","Nr","Titel (Nederlands)","Titel (Engels)","Opmerking","In bezit","Eigenaar","Uitgeleend aan","Eerder geleend door"]];
- S.forEach(s=>s.d.forEach(x=>{const nl=(NL[s.id]||{})[x[0]]||"";const kk=key(s,x[0]),on=!!own[kk],rc=on?rec(kk):{};rows.push([s.n,String(x[0]),nl,x[1],x[2]||"",on?"Ja":"Nee",rc.o||"",rc.l?rc.l+" (sinds "+fmtD(rc.ls)+")":"",rc.h&&rc.h.length?histText(rc.h):""])}));
+ S.forEach(s=>s.d.forEach(x=>{const nl=(NL[s.id]||{})[x[0]]||"";const kk=key(s,x[0]),on=!!own[kk],rc=on?rec(kk):{};rows.push([s.n,String(x[0]),nl,x[1],x[2]||"",on?"Ja":"Nee",OW(rc).join(", "),rc.l?rc.l+(rc.lo&&OW(rc).length>1?" (van "+rc.lo+")":"")+" (sinds "+fmtD(rc.ls)+")":"",rc.h&&rc.h.length?histText(rc.h):""])}));
  const esc=v=>v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
  const tsv=rows.map(r=>r.join("\t")).join("\n");
  const html="<table border=\"1\">"+rows.map((r,i)=>"<tr>"+r.map(c=>(i?"<td>":"<th>")+esc(c)+(i?"</td>":"</th>")).join("")+"</tr>").join("")+"</table>";
@@ -436,8 +457,9 @@ function purge(){
  let pc=false;
  ["ow","bo"].forEach(l=>{const n=people[l].filter(x=>!g(x));if(n.length!==people[l].length){people[l]=n;pc=true}});
  Object.keys(own).forEach(k=>{const r=own[k];if(!r||typeof r!=="object")return;let c=false;
-  if(g(r.o)){r.o="";c=true}
-  if(g(r.l)){r.l="";r.ls=0;c=true}
+  if(Array.isArray(r.o)&&r.o.some(g)){r.o=r.o.filter(x=>!g(x));c=true}
+  if(g(r.l)){r.l="";r.lo="";r.ls=0;c=true}
+  if(g(r.lo)){r.lo="";c=true}
   if(Array.isArray(r.h)){const n=r.h.filter(y=>!g(y.n));if(n.length!==r.h.length){r.h=n;c=true}}
   if(c)dbOwn(k,true)});
  if(pc)dbPeople()}
@@ -460,13 +482,13 @@ async function dbInit(){
   if(!snap.metadata.fromCache&&!migrated){
    migrated=true;
    if(snap.empty&&canEdit()&&(Object.keys(own).length||extra.length||people.ow.length||people.bo.length)){
-    try{const cp=JSON.parse(JSON.stringify(own));for(const k of Object.keys(cp))await dcol().doc("o:"+k).set(Object.assign({k},typeof cp[k]==="object"?cp[k]:{o:"",l:"",ls:0,h:[]}));if(people.ow.length||people.bo.length)await dcol().doc("people").set({ow:people.ow,bo:people.bo});
+    try{const cp=JSON.parse(JSON.stringify(own));for(const k of Object.keys(cp))await dcol().doc("o:"+k).set(Object.assign({k},typeof cp[k]==="object"?cp[k]:cleanRec({})));if(people.ow.length||people.bo.length)await dcol().doc("people").set({ow:people.ow,bo:people.bo});
         for(const e of extra)await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""})}catch(e){}
     wrote();return;
    }
   }
   const o={},xs=[];let pp=null;
-  snap.docs.forEach(d=>{const x=d.data()||{};if(d.id==="meta"){if(typeof x.t==="number"&&x.t>lastSave)lastSave=x.t}else if(d.id==="people"){pp={ow:Array.isArray(x.ow)?x.ow.filter(n=>typeof n==="string"):[],bo:Array.isArray(x.bo)?x.bo.filter(n=>typeof n==="string"):[]}}else if(d.id.startsWith("o:")&&typeof x.k==="string")o[x.k]={o:typeof x.o==="string"?x.o:"",l:typeof x.l==="string"?x.l:"",ls:typeof x.ls==="number"?x.ls:0,h:Array.isArray(x.h)?x.h.filter(y=>y&&typeof y.n==="string").map(y=>({n:y.n,f:y.f||0,t:y.t||0})):[]};else if(d.id.startsWith("x:")&&typeof x.series==="string"&&typeof x.en==="string")xs.push({series:x.series,nr:x.nr,en:x.en,nl:x.nl||"",note:x.note||""})});
+  snap.docs.forEach(d=>{const x=d.data()||{};if(d.id==="meta"){if(typeof x.t==="number"&&x.t>lastSave)lastSave=x.t}else if(d.id==="people"){pp={ow:Array.isArray(x.ow)?x.ow.filter(n=>typeof n==="string"):[],bo:Array.isArray(x.bo)?x.bo.filter(n=>typeof n==="string"):[]}}else if(d.id.startsWith("o:")&&typeof x.k==="string")o[x.k]=cleanRec(x);else if(d.id.startsWith("x:")&&typeof x.series==="string"&&typeof x.en==="string")xs.push({series:x.series,nr:x.nr,en:x.en,nl:x.nl||"",note:x.note||""})});
   if(snap.metadata.fromCache&&snap.empty)return;
   own=o;if(pp)people=pp;purge();xs.forEach(e=>{if(addItem(e))extra.push(e)});
   try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}
@@ -478,6 +500,7 @@ function start(d){
  if(d&&d.own)own=d.own;else try{own=JSON.parse(localStorage.getItem("wasgij-own")||"{}")}catch(e){own={}}
  if(d&&Array.isArray(d.extra))extra=d.extra;else try{extra=JSON.parse(localStorage.getItem("wasgij-extra")||"[]")}catch(e){extra=[]}
  try{const pp=d&&d.people?d.people:JSON.parse(localStorage.getItem("wasgij-people")||"null");if(pp&&Array.isArray(pp.ow)&&Array.isArray(pp.bo))people=pp}catch(e){}
+ normAll();
  extra.forEach(addItem);
  purge();
  draw();
@@ -486,19 +509,22 @@ function start(d){
 let stP="";
 function statData(){
  const items=[];
- S.forEach(s=>s.d.forEach(x=>{const k=key(s,x[0]),v=own[k];if(!v)return;const r=typeof v==="object"?v:{};
+ S.forEach(s=>s.d.forEach(x=>{const k=key(s,x[0]),v=own[k];if(!v)return;const r=cleanRec(v);
   const nl=(NL[s.id]||{})[x[0]]||NLX[s.id+"-"+x[0]];
-  items.push({k,lab:s.n+" "+(typeof x[0]==="number"?x[0]:String(x[0]).replace(/^S/,"S"))+" · "+(nl||x[1]),o:r.o||"",l:r.l||"",ls:r.ls||0,h:Array.isArray(r.h)?r.h:[]})}));
+  items.push({k,lab:s.n+" "+x[0]+" · "+(nl||x[1]),o:r.o,l:r.l,lo:r.lo,ls:r.ls,h:r.h})}));
  const names=new Set([...owners(),...borrowers()]);
- items.forEach(i=>{if(i.o)names.add(i.o);if(i.l)names.add(i.l);i.h.forEach(y=>names.add(y.n))});
+ items.forEach(i=>{i.o.forEach(n=>names.add(n));if(i.l)names.add(i.l);if(i.lo)names.add(i.lo);i.h.forEach(y=>{names.add(y.n);if(y.v)names.add(y.v)})});
  return {items,names:[...names]}}
 function renderStats(){
  const {items,names}=statData();
  if(!stP||!names.includes(stP))stP=names[0]||"";
- const nm=s=>s.trim().toLowerCase(),me=nm(stP);
- const mine=i=>nm(i.o)===me,holds=i=>i.l&&nm(i.l)===me;
+ const nm=s=>String(s).trim().toLowerCase(),me=nm(stP);
+ const mine=i=>i.o.some(n=>nm(n)===me),holds=i=>i.l&&nm(i.l)===me;
+ const lend=i=>i.lo||(i.o.length===1?i.o[0]:"");
+ const myLend=i=>{if(!i.l||!mine(i))return false;const L=lend(i);return !L||nm(L)===me};
+ const myH=i=>i.h.filter(y=>{const v=y.v||(i.o.length===1?i.o[0]:"");return !v||nm(v)===me});
  const P=$("#stp");P.innerHTML="";
- names.forEach(n=>{const c=items.filter(i=>nm(i.o)===nm(n)).length,b=document.createElement("button");b.type="button";if(n===stP)b.className="on";b.append(n);const sm=document.createElement("small");sm.textContent=c;b.appendChild(sm);b.onclick=()=>{stP=n;renderStats()};P.appendChild(b)});
+ names.forEach(n=>{const c=items.filter(i=>i.o.some(z=>nm(z)===nm(n))).length,b=document.createElement("button");b.type="button";if(n===stP)b.className="on";b.append(n);const sm=document.createElement("small");sm.textContent=c;b.appendChild(sm);b.onclick=()=>{stP=n;renderStats()};P.appendChild(b)});
  const C=$("#stc");C.innerHTML="";
  if(!stP){C.innerHTML='<p class="sub">Er zijn nog geen puzzels in bezit of uitgeleend.</p>';return}
  const sec=(title,list,open,fmt,group)=>{
@@ -510,18 +536,19 @@ function renderStats(){
    const li=document.createElement("li");li.append(i.lab);const sm=fmt(i);if(sm){const m=document.createElement("small");m.textContent=sm;li.appendChild(m)}ul.appendChild(li)});d.appendChild(ul)}
   C.appendChild(d)};
  const date=t=>t?" sinds "+fmtD(t):"";
+ const ownTxt=i=>i.o.length?i.o.join(", "):"onbekend";
  const myOwn=items.filter(mine);
- const nowLent=myOwn.filter(i=>i.l);
+ const nowLent=items.filter(myLend);
  const nowHold=items.filter(holds);
  const everMine=items.filter(i=>!mine(i)&&i.h.some(y=>nm(y.n)===me));
- const prevOut=myOwn.filter(i=>i.h.length);
- const never=items.filter(i=>i.o&&!mine(i)&&!holds(i)&&!i.h.some(y=>nm(y.n)===me));
- sec("Momenteel in bruikleen",nowHold,true,i=>"Eigenaar: "+(i.o||"onbekend")+date(i.ls));
+ const prevOut=myOwn.filter(i=>myH(i).length);
+ const never=items.filter(i=>i.o.length&&!mine(i)&&!holds(i)&&!i.h.some(y=>nm(y.n)===me));
+ sec("Momenteel in bruikleen",nowHold,true,i=>"Eigenaar: "+(i.lo||ownTxt(i))+date(i.ls));
  sec("Momenteel uitgeleend aan anderen",nowLent,true,i=>"Uitgeleend aan "+i.l+date(i.ls));
- sec("In eigendom",myOwn,false,i=>i.l?"Uitgeleend aan "+i.l+date(i.ls):"Thuis");
- sec("Eerder geleend (en teruggegeven)",everMine,false,i=>{const n=i.h.filter(y=>nm(y.n)===me).length;return "Eigenaar: "+(i.o||"onbekend")+(n>1?" · "+n+"x geleend":"")});
- sec("Eerder uitgeleend aan anderen",prevOut,false,i=>"Geleend door: "+histText(i.h));
- sec("Nog nooit geleend van anderen",never,false,i=>"",i=>"Van "+i.o);
+ sec("In eigendom",myOwn,false,i=>{const oth=i.o.filter(n=>nm(n)!==me),t=i.l?(myLend(i)?"Uitgeleend aan "+i.l+date(i.ls):"Uitgeleend door "+(lend(i)||"andere eigenaar")+" aan "+i.l):"Thuis";return t+(oth.length?" · Ook van: "+oth.join(", "):"")});
+ sec("Eerder geleend (en teruggegeven)",everMine,false,i=>{const e=i.h.filter(y=>nm(y.n)===me),n=e.length,vs=uniq(e.map(y=>y.v).filter(Boolean));return "Eigenaar: "+(vs.length?vs.join(", "):ownTxt(i))+(n>1?" · "+n+"x geleend":"")});
+ sec("Eerder uitgeleend aan anderen",prevOut,false,i=>"Geleend door: "+histText(myH(i)));
+ sec("Nog nooit geleend van anderen",never,false,i=>"",i=>"Van "+i.o.join(" & "));
 }
 $("#stb").onclick=()=>{$("#st").classList.add("on");renderStats()};
 $("#stx").onclick=()=>$("#st").classList.remove("on");
@@ -545,7 +572,7 @@ function bkApply(txt){
  const n=Object.keys(d.own).length;
  ask("De huidige lijst wordt vervangen door de reservekopie ("+n+" puzzels in bezit, gemaakt op "+(d.gemaakt?fmtD(Date.parse(d.gemaakt)):"onbekende datum")+").",true,async()=>{
   const old=Object.keys(own);
-  own={};Object.keys(d.own).forEach(k=>{const v=d.own[k];own[k]=v&&typeof v==="object"?{o:typeof v.o==="string"?v.o:"",l:typeof v.l==="string"?v.l:"",ls:+v.ls||0,h:Array.isArray(v.h)?v.h.filter(y=>y&&typeof y.n==="string").map(y=>({n:y.n,f:y.f||0,t:y.t||0})):[]}:{o:"",l:"",ls:0,h:[]}});
+  own={};Object.keys(d.own).forEach(k=>{const v=d.own[k];own[k]=cleanRec(v)});
   if(d.people&&Array.isArray(d.people.ow)&&Array.isArray(d.people.bo))people={ow:d.people.ow.filter(x=>typeof x==="string"),bo:d.people.bo.filter(x=>typeof x==="string")};
   if(Array.isArray(d.extra))d.extra.forEach(e=>{if(e&&typeof e.series==="string"&&typeof e.en==="string"&&addItem(e))extra.push(e)});
   save();inflight=0;lastSig="";
