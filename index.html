@@ -450,7 +450,7 @@ function wrote(){if(!canEdit())return;lastSave=Date.now();showSaved();stampP=sta
 async function dbPeople(){if(!DB||!UID||!canEdit())return;try{await dcol().doc("people").set({ow:people.ow,bo:people.bo});wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
 async function dbOwn(k,on){if(!DB||!UID||!canEdit())return;try{const r=dcol().doc("o:"+k);if(on)await r.set(Object.assign({k},rec(k)));else await r.delete();wrote()}catch(e){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
 async function dbExtra(e){if(!DB||!UID||!canEdit())return;try{await dcol().doc("x:"+e.series+"-"+e.nr).set({series:e.series,nr:e.nr,en:e.en,nl:e.nl||"",note:e.note||""});wrote()}catch(err){setSv("Opslaan in je account is mislukt. Probeer het opnieuw.",1)}}
-const GONE=["Test","Puck"];
+const GONE=["Test","Puck","Bert & Tineke en Anne & Andrea"];
 function purge(){
  if(!canEdit())return;
  const g=n=>GONE.some(x=>x.toLowerCase()===String(n).trim().toLowerCase());
