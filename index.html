@@ -12,8 +12,6 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
 <style>
 header{padding:16px 16px 8px;position:sticky;left:0}
 h1{margin:0 0 4px;font-size:22px}
@@ -113,8 +111,7 @@ h1{margin:0 0 4px;font-size:22px}
 #dlg p{margin:0 0 6px;font-weight:600}#dlg span{display:block;margin-bottom:14px;color:var(--mut);font-size:14px}
 #dlg .bt{display:flex;gap:8px}#dlg button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}#dlg button.y{background:var(--acc);border-color:var(--acc);color:#fff}
 .it.hide{display:none}
-#ser{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-width:760px;margin:12px auto 0}
-@media(min-width:640px){#ser{grid-template-columns:repeat(5,1fr)}}
+#ser{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;max-width:760px;margin:12px auto 0}
 #ser .tile{position:relative;background:none;border:0;padding:0;min-height:66px;border-radius:0;color:#fff;font:inherit;cursor:pointer;display:block;width:100%}
 #ser .tile .face{position:absolute;inset:0;overflow:hidden}
 #ser .tile .nt{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--bg)}
@@ -124,6 +121,7 @@ h1{margin:0 0 4px;font-size:22px}
 #ser .tile.on .face{box-shadow:inset 0 0 0 3px var(--ink)}
 #ser .tile:hover .face{filter:brightness(1.1)}
 #ser .tile:focus-visible{outline:3px solid var(--ok);outline-offset:2px;z-index:4}
+@media(max-width:480px){#ser .tile .lb{padding:6px 11px;font-size:12px}#ser .tile .lb small{font-size:11px}}
 .col.one{flex:1 1 auto;max-width:560px}
 #findwrap{display:flex;justify-content:center;margin:16px 0 6px}
 #find{background:var(--acc);color:var(--onacc);border:0;border-radius:12px;padding:13px 26px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
@@ -151,12 +149,6 @@ const S=[
 [1,"Wasgij Express!"],[2,"Stop the Clock!"],[3,"Drama at the Opera!"],[4,"Live Entertainment!"],[5,"Sunday Lunch!"],[6,"Camping Commotion!"],[7,"Everything Must Go!"],[8,"The Final Hurdle!"],[9,"Great Train Robbery!"],[10,"Spring Has Sprung!"],[11,"Childcare!"],[12,"The Unusual Suspects!"],[13,"A Purrrfect Escape!"],[14,"The Hound of the Wasgijville!"],[15,"A Typical British BBQ!"],[16,"Birthday Surprise!"],[17,"Catching a Break!"],[18,"Grabbing a Quick Bite!"],[19,"Bingo Blunder!"],[20,"Mountain Mayhem!"],[21,"Trouble Brewing!"],[22,"Wasgij Winter Games!"],[23,"Pooch Parlour!"],[24,"Blight at the Museum!"],[25,"Eurosound Contest!"],[26,"Date Night!"],[27,"A Close Shave!"],[28,"Feline Frenzy!"],[29,"Donation Debacle!"],[30,"Bullseye!"],[31,"Gender Reveal!"],[32,"Big Night Out!"]]},
 {id:"ch",n:"Christmas",d:[
 [1,"Special Delivery!"],[2,"True Love, Cinderella!"],[3,"Short Circuit!"],[4,"White Christmas!"],[5,"That Warm Christmas Feeling!"],[6,"A Very Merry Christmas!"],[7,"A Christmas Stuffing!"],[8,"Christmas Getaway!"],[9,"A Bright Christmas Night!"],[10,"The Mystery Shopper!"],[11,"Double Trouble!"],[12,"The Big Turn On!","2x1000"],[13,"Turkey's Delight!","2x1000"],[14,"Santa's Little Helpers!","2x1000"],[15,"Santa's Unexpected Delivery!","2x1000"],[16,"The Christmas Show!","2x1000"],[17,"Elf Inspection!","2x1000"],[18,"Gingerbread Showstopper!","2x1000"],[19,"Santa Dash!","2x1000"],[20,"Spirits of Christmas!","2x1000"],[21,"A Very Merry Makeover!","2x1000"],[22,"Not So Silent Night!","2x1000"]]},
-{id:"ro",n:"Retro Original",d:[
-[1,"Sunday Drivers!"],[2,"Happy Holidays!"],[3,"Full Monty Fever!"],[4,"A Day to Remember!"],[5,"Late Booking!"],[6,"Blooming Marvellous!"],[7,"Bear Necessities!"],[8,"High Tide!"],[9,"Home Improvements!"],[10,"Antique Hunt!"],[11,"Beauty Salon!"]]},
-{id:"rd",n:"Retro Destiny",d:[
-[1,"The Best Days of Our Lives!"],[2,"The Proposal!"],[3,"The Sands of Time!"],[4,"The Wasgij Games!"],[5,"Time Travel!"],[6,"Child's Play!"],[7,"Rock Around the Clock!"],[8,"High Season!"],[9,"Super Models!"],[10,"High Street Hassle!"],[11,"The Office!"]]},
-{id:"rm",n:"Retro Mystery",d:[
-[1,"Wasgij Express!"],[2,"Stop the Clock!"],[3,"Drama at the Opera!"],[4,"Live Entertainment!"],[5,"Sunday Lunch!"],[6,"Camping Commotion!"],[7,"Everything Must Go!"],[8,"The Final Hurdle!"],[9,"Great Train Robbery!"],[10,"Spring Has Sprung!"],[11,"Childcare!"]]},
 {id:"ju",n:"Junior",d:[
 [1,"Iced Screams!"],[2,"Popcorn Power-Up!"],[3,"Enchanted Encounters!"],[4,"Alien Invasion!"],[5,"Ancient Antics!","240 st."]]},
 {id:"pe",n:"Pieces of Evidence",d:[[1,"The Last Voyage!","set van 3"]]},
@@ -171,7 +163,7 @@ const NLO={1:"Zondagsrijders!",2:"Vakantiepret!",3:"Werk aan de weg!",4:"Een dag
 const NLD={1:"De mooiste tijd van ons leven!",2:"Het aanzoek!",3:"Verzand verleden!",4:"De Wasgij Spelen!",5:"Tijdreizen!",6:"Kinderspel!",7:"Rock around the Clock!",8:"Hoogseizoen!",9:"Supermodellen?",10:"Chaos in de winkelstraat!",11:"Het Kantoor!",12:"Chaos op de markt!",13:"Woon-Werkverkeer!",14:"Hoe de tijden zijn veranderd!",15:"Winkelwaanzin!",16:"Ouwe rockers!",17:"Het mag wat kosten!",18:"Fast Fast Food Waanzin!",19:"Café de Puzzelhoek!",20:"De Speelgoedwinkel!",21:"Je geld of je rijbewijs!",22:"Alles op één hoop!",23:"Spektakel in het pretpark!",24:"Business as usual!",25:"Spelletjesavond!",26:"Barstensvol Bio!",27:"Van cafetaria naar koffiebar!",28:"De mancave van pa!",29:"Op de camping!",30:"Een gelukkige oogst!",31:"Levering aan huis!",32:"Passie voor mode!"};
 const NLM={1:"Het spoor bijster!",2:"Stop de klok!",3:"Drama bij de opera!",4:"Live Entertainment!",5:"Zondagse lunch!",6:"Onrust op de camping!",7:"Uitverkoop!",8:"De laatste horde!",9:"De Grote Treinroof!",10:"De voorjaarsschoonmaak!",11:"Kinderopvang!",12:"De onverwachte verdachten!",13:"Geen ontkomen aan!?",14:"De Jachthond van Wasgijdorp!",15:"Een echt Britse BBQ!",16:"Verjaardag verrassing!",17:"Kabaal in de keuken!",18:"Een snelle hap!",19:"Bingobedrog!",20:"Vakantie in de bergen!",21:"Leven in de brouwerij!",22:"Wasgij Winterspelen!",23:"Trimsalon Kwispel!",24:"Paniek in het museum!",25:"Eurosound contest!",26:"Een avondje uit!",27:"Vlam in de pan!",28:"Kat-en-muisspel!",29:"Donatiedebacle!",30:"Schot in de roos!",31:"Gender Reveal!"};
 const NLC={1:"Speciale levering!",2:"Assepoester!",3:"Kortsluiting!",4:"Witte kerst!",5:"Dat warme kerstgevoel!",6:"Een heel gelukkige kerst!",7:"Een kerstvulling!",8:"Kerstuitstapje!",9:"Een heldere kerstnacht!",10:"De Mystery Shopper!",11:"Paniek in de tent!",12:"Kerst in een heel ander licht!",13:"Geluksvogel?",14:"Santa's helpertjes!",15:"Kerstsurprise!",16:"De Grote Kerstshow!",17:"Elfinspectie!",18:"Spectaculaire Speculaas!",19:"Kerstrun!",20:"De geesten van Kerstmis!",21:"Een feestelijke make-over!",22:"Niet zo'n stille nacht!"};
-const NL={or:NLO,ro:NLO,de:NLD,rd:NLD,my:NLM,rm:NLM,ch:NLC,
+const NL={or:NLO,de:NLD,my:NLM,ch:NLC,
 ju:{1:"IJskoude kreten!",2:"Krachtige kaskrakers!",3:"Betoverde beestenboel!",4:"Invasie van buitenaardse wezens!",5:"Eeuwenoude streken!"},
 pe:{1:"De laatste reis!"},
 sp:{S1:"Original Disney: Mickeys feestje!",S2:"Original Efteling: De Wereld van Sindbad!",S3:"Mystery Efteling: Wereld vol Wonderen!",S4:"Mystery Wallace & Gromit: Vliegensvlug!",S7:"Christmas Adventskalender: Van onderen!",S8:"Christmas Adventskalender: Rendier-ravage!",S9:"Christmas Adventskalender: Kerstmis tv-special"}};
@@ -222,6 +214,25 @@ function cleanRec(v){v=v&&typeof v==="object"?v:{};return{o:uniq(strs(v.o)),l:ty
 const OW=r=>strs(r&&r.o);
 const lender=r=>{const o=OW(r);return r.lo||(o.length===1?o[0]:"")};
 function normAll(){Object.keys(own).forEach(k=>{if(own[k]!==1)own[k]=cleanRec(own[k])})}
+// De Retro-reeksen (ro, rd, rm) zijn samengevoegd met Original (or), Destiny (de) en Mystery (my): zet gegevens over op hetzelfde nummer.
+const MERGED={ro:["or","Original"],rd:["de","Destiny"],rm:["my","Mystery"]};
+function mergeRec(a,b){
+ const fix=r=>{const c=cleanRec(r),o=c.o.length===1?c.o[0]:"";if(c.l&&!c.lo)c.lo=o;c.h.forEach(y=>{if(!y.v)y.v=o});return c};
+ const x=fix(a),y=fix(b),seen=new Set(),loan=x.l?x:y;
+ return{o:uniq([...x.o,...y.o]),l:loan.l,lo:loan.lo,ls:loan.ls,h:[...x.h,...y.h].filter(e=>{const id=[e.n,e.f,e.t].join("|");if(seen.has(id))return false;seen.add(id);return true}).sort((p,q)=>p.t-q.t)}}
+function mergeRetro(){
+ const moved=[],wait=[];
+ Object.keys(own).filter(k=>MERGED[k.slice(0,2)]).forEach(k=>{
+  const n=k.slice(3),[to,name]=MERGED[k.slice(0,2)],t=to+"-"+n,a=own[t],b=cleanRec(own[k]);
+  if(a&&b.l&&cleanRec(a).l&&cleanRec(a).l!==b.l){wait.push(name+" nr. "+n+" (ook uitgeleend aan "+b.l+")");return}
+  own[t]=a?mergeRec(a,b):b;delete own[k];moved.push([k,t])});
+ if(wait.length)$("#msg").textContent="Let op: nog niet samengevoegd: "+wait.join(", ")+". Dit gebeurt vanzelf na de retourmelding bij dat nummer.";
+ return moved}
+let mergeP=Promise.resolve();
+function storeMerge(moved){
+ if(!moved.length||!DB||!UID||!canEdit())return;
+ // eerst het nieuwe record opslaan, pas daarna het oude verwijderen
+ mergeP=mergeP.then(async()=>{for(const [k,t] of moved){await dcol().doc("o:"+t).set(Object.assign({k:t},rec(t)));await dcol().doc("o:"+k).delete()}wrote()}).catch(()=>setSv("Samenvoegen opslaan is mislukt. Ververs de pagina om het opnieuw te proberen.",1))}
 function rec(k){if(own[k]===1)own[k]=cleanRec({});return own[k]||cleanRec({})}
 function fmtD(t){if(!t)return"onbekende datum";const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()}
 function histText(hs){const m=new Map();hs.forEach(x=>m.set(x.n,(m.get(x.n)||0)+1));return [...m].map(([n,c])=>c>1?n+" ("+c+"x)":n).join(", ")}
@@ -355,14 +366,14 @@ $("#find").onclick=async()=>{
  if(!sample){say("Zoeken is hier niet beschikbaar. Open de pagina in Claude en probeer het opnieuw.");return}
  say("Bezig met zoeken naar nieuwe en verwachte puzzels. Dit kan even duren.");
  const have=S.map(s=>s.id==="sp"?"sp (speciale edities): "+s.d.map(x=>x[1]).join("; "):s.n+" ("+s.id+"): "+s.d.map(x=>x[0]).join(",")).join("\n");
- const prompt="Je helpt bij een verzamellijst van Wasgij-puzzels (Jumbo). Vandaag is "+new Date().toISOString().slice(0,10)+". Zoek op het web naar Wasgij-puzzels die nieuw zijn verschenen of officieel zijn aangekondigd en NIET in onderstaande lijst staan. Kijk vooral op wasgij.com en de Nederlandse Wasgij/Jumbo-pagina's. Verzin niets: neem alleen puzzels op die echt bestaan of officieel zijn aangekondigd.\n\nAl in de lijst (per reeks de nummers):\n"+have+"\n\nAntwoord alleen met JSON in dit formaat: {\"puzzels\":[{\"series\":\"<id>\",\"nr\":<getal of null>,\"en\":\"Engelse titel\",\"nl\":\"Nederlandse titel of null\",\"opmerking\":\"bijv. 2x1000 stukjes\",\"status\":\"verschenen of verwacht\",\"bron\":\"https://...\"}]}. Reeks-id's: or=Original, de=Destiny, my=Mystery, ch=Christmas, ro=Retro Original, rd=Retro Destiny, rm=Retro Mystery, ju=Junior, pe=Pieces of Evidence, wi=What If, im=Imagine, bt=Back To, mi=Mini Wasgij, sp=speciale editie of adventkalender zonder nummer. Geef een lege lijst als er niets nieuws is.";
+ const prompt="Je helpt bij een verzamellijst van Wasgij-puzzels (Jumbo). Vandaag is "+new Date().toISOString().slice(0,10)+". Zoek op het web naar Wasgij-puzzels die nieuw zijn verschenen of officieel zijn aangekondigd en NIET in onderstaande lijst staan. Kijk vooral op wasgij.com en de Nederlandse Wasgij/Jumbo-pagina's. Verzin niets: neem alleen puzzels op die echt bestaan of officieel zijn aangekondigd.\n\nAl in de lijst (per reeks de nummers):\n"+have+"\n\nAntwoord alleen met JSON in dit formaat: {\"puzzels\":[{\"series\":\"<id>\",\"nr\":<getal of null>,\"en\":\"Engelse titel\",\"nl\":\"Nederlandse titel of null\",\"opmerking\":\"bijv. 2x1000 stukjes\",\"status\":\"verschenen of verwacht\",\"bron\":\"https://...\"}]}. Reeks-id's: or=Original, de=Destiny, my=Mystery, ch=Christmas, ju=Junior, pe=Pieces of Evidence, wi=What If, im=Imagine, bt=Back To, mi=Mini Wasgij, sp=speciale editie of adventkalender zonder nummer. Retro-heruitgaven horen bij de reeks Original, Destiny of Mystery: neem ze niet apart op. Geef een lege lijst als er niets nieuws is.";
  let r;
  try{r=await sample.json(prompt,{webSearch:true})}
  catch(e){say(e&&e.code==="rate_limited"?"Even te vaak gezocht. Probeer het over een paar minuten opnieuw.":e&&e.code==="not_granted"?"Zoeken is niet toegestaan voor deze pagina.":"Zoeken is niet gelukt. Probeer het later opnieuw.");return}
  const known=new Set();S.forEach(s=>s.d.forEach(x=>known.add(String(x[1]).toLowerCase().replace(/[^a-z0-9]/g,""))));
  const out=[];
  (r&&Array.isArray(r.puzzels)?r.puzzels:[]).forEach(p=>{
-  if(!p||typeof p.en!=="string")return;
+  if(!p||typeof p.en!=="string"||MERGED[p.series])return;
   let sid=S.some(s=>s.id===p.series)?p.series:"sp";const nr=Number(p.nr);
   if(sid!=="sp"&&!(nr>0))sid="sp";
   const s=S.find(z=>z.id===sid);
@@ -490,7 +501,7 @@ async function dbInit(){
   const o={},xs=[];let pp=null;
   snap.docs.forEach(d=>{const x=d.data()||{};if(d.id==="meta"){if(typeof x.t==="number"&&x.t>lastSave)lastSave=x.t}else if(d.id==="people"){pp={ow:Array.isArray(x.ow)?x.ow.filter(n=>typeof n==="string"):[],bo:Array.isArray(x.bo)?x.bo.filter(n=>typeof n==="string"):[]}}else if(d.id.startsWith("o:")&&typeof x.k==="string")o[x.k]=cleanRec(x);else if(d.id.startsWith("x:")&&typeof x.series==="string"&&typeof x.en==="string")xs.push({series:x.series,nr:x.nr,en:x.en,nl:x.nl||"",note:x.note||""})});
   if(snap.metadata.fromCache&&snap.empty)return;
-  own=o;if(pp)people=pp;purge();xs.forEach(e=>{if(addItem(e))extra.push(e)});
+  own=o;if(pp)people=pp;const moved=mergeRetro();purge();storeMerge(moved);xs.forEach(e=>{if(addItem(e))extra.push(e)});
   try{localStorage.setItem("wasgij-own",JSON.stringify(own));localStorage.setItem("wasgij-extra",JSON.stringify(extra));localStorage.setItem("wasgij-people",JSON.stringify(people))}catch(e){}
   if(!snap.metadata.hasPendingWrites)showSaved();
   draw();
@@ -502,6 +513,7 @@ function start(d){
  try{const pp=d&&d.people?d.people:JSON.parse(localStorage.getItem("wasgij-people")||"null");if(pp&&Array.isArray(pp.ow)&&Array.isArray(pp.bo))people=pp}catch(e){}
  normAll();
  extra.forEach(addItem);
+ mergeRetro();
  purge();
  draw();
  dbInit();
@@ -575,7 +587,7 @@ function bkApply(txt){
   own={};Object.keys(d.own).forEach(k=>{const v=d.own[k];own[k]=cleanRec(v)});
   if(d.people&&Array.isArray(d.people.ow)&&Array.isArray(d.people.bo))people={ow:d.people.ow.filter(x=>typeof x==="string"),bo:d.people.bo.filter(x=>typeof x==="string")};
   if(Array.isArray(d.extra))d.extra.forEach(e=>{if(e&&typeof e.series==="string"&&typeof e.en==="string"&&addItem(e))extra.push(e)});
-  save();inflight=0;lastSig="";
+  mergeRetro();save();inflight=0;lastSig="";
   const cOwn=JSON.parse(JSON.stringify(own)),cPeople=JSON.parse(JSON.stringify(people)),cExtra=JSON.parse(JSON.stringify(extra));
   busy=true;
   try{for(const k of old)if(!cOwn[k])await dcol().doc("o:"+k).delete();
@@ -606,5 +618,4 @@ $("#lgf").onsubmit=async e=>{e.preventDefault();const y=$("#lgy");y.disabled=tru
  y.disabled=false};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
-</body>
 </html>
